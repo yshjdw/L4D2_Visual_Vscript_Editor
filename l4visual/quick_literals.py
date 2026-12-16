@@ -231,6 +231,10 @@ LITERAL_GROUPS['trace_mask'] = {
     'description_en': 'Drop into a mask socket. Emits an integer, not a quoted string; the mask controls collision categories.',
     'entries': [
         ('33579137','可见物体与 NPC','Visible objects and NPCs'),
+        ('24705','可见物体','Visible'),
+        ('33570827','实体阻挡','Solid'),
+        ('16395','实体阻挡（仅刷子）','Solid brushes only'),
+        ('16432','水与黏液','Water and slime'),
         ('1174421507','子弹射线','Shot / bullet trace'),
         ('33579073','视觉检测','Vision trace'),
         ('33636363','玩家实体阻挡','Player-solid trace'),

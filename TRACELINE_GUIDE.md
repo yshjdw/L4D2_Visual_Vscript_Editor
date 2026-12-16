@@ -1,5 +1,11 @@
 # TraceLine (L4D2 Squirrel 3.0.4) / 射线追踪说明
 
+## 26.21 · Mask picker / 掩码选择
+
+Right-click either ray block → TraceLine configuration. Choose a preset or combine flags. The editor combines bits with OR and displays decimal and hexadecimal values. Enter an integer to update the checkboxes. A variable or expression disables the checkboxes until you choose a numeric value. Editing a flag preserves unlisted bits. To start from an empty mask, enter 0.
+
+右键原生 TraceLine 或工具 TraceRay，打开射线配置。下拉选择预设，或输入 0 后逐项勾选。编辑器按位或合并选项，同时显示十进制和十六进制。比如勾选水（32）和黏液（16）得到 48；“水与黏液”预设还包含可移动物体（16384），合计 16432。输入整数可反向勾选，未列出的位保留。使用变量或表达式时勾选区停用，选择预设会替换原表达式。
+
 ## Native API / 原生函数
 `TraceLine(table)` returns a bool for whether the trace request was processed; collision results are written into the same table. In Left 4 Dead 2, **do not** replace this with the unrelated TF2-style three-argument `TraceLine(Vector, Vector, handle)` or assume `TraceLineEx` is available.
 

@@ -1,13 +1,13 @@
 """Shared TraceLine configuration for statement and nestable ray blocks."""
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QFormLayout, QLineEdit,
-                               QComboBox, QLabel, QDialogButtonBox)
+                               QComboBox, QCheckBox, QGridLayout, QLabel, QDialogButtonBox)
 from ..display_profile import current_profile
 from ..quick_literals import LITERAL_GROUPS
 from ..codegen import expression
 
 
-from ..trace_config import TRACE_DEFAULTS, current_trace_values, update_trace_values
+from ..trace_config import TRACE_FLAGS, mask_bits, signed_mask, TRACE_DEFAULTS, current_trace_values, update_trace_values
 
 class TraceLineConfigDialog(QDialog):
     def __init__(self, block, parent=None):
@@ -46,18 +46,30 @@ class TraceLineConfigDialog(QDialog):
             field.setToolTip(hints[i])
             form.addRow(names[i], field)
             self.fields.append(field)
-        mask = QComboBox()
-        mask.setEditable(True)
-        mask.setToolTip(hints[3])
+        self.preset = QComboBox()
+        self.preset.addItem('Custom / expression' if self.english else '自定义 / 表达式')
         for value, zh, en in LITERAL_GROUPS['trace_mask']['entries']:
-            mask.addItem(f'{value} — {en if self.english else zh}', value)
-        found = mask.findData(texts[3])
-        if found >= 0:
-            mask.setCurrentIndex(found)
-        else:
-            mask.setEditText(texts[3])
+            self.preset.addItem(f'{en if self.english else zh}  ·  {value}', value)
+        form.addRow('Mask preset' if self.english else '掩码预设', self.preset)
+        mask = QLineEdit(texts[3])
+        mask.setToolTip(hints[3])
         form.addRow(names[3], mask)
         self.fields.append(mask)
+        grid = QGridLayout()
+        main.addLayout(grid)
+        self.flags = {}
+        for index, (bit, zh, en) in enumerate(TRACE_FLAGS):
+            box = QCheckBox(en if self.english else zh)
+            box.setToolTip(f'0x{bit:08X}  ·  {bit}')
+            self.flags[bit] = box
+            grid.addWidget(box, index // 4, index % 4)
+            box.clicked.connect(lambda checked, b=bit: self.toggle_bit(b, checked))
+        self.mask_info = QLabel()
+        self.mask_info.setWordWrap(True)
+        main.addWidget(self.mask_info)
+        self.preset.currentIndexChanged.connect(self.select_preset)
+        mask.textChanged.connect(self.sync_mask)
+        self.sync_mask(mask.text())
         self.output = None
         if block.kind == 'trace_line':
             self.output = QLineEdit(str(block.args.get('output', 'trace')))
@@ -74,14 +86,40 @@ class TraceLineConfigDialog(QDialog):
         buttons.rejected.connect(self.reject)
         main.addWidget(buttons)
 
+    def select_preset(self, index):
+        if index > 0:
+            self.fields[3].setText(self.preset.itemData(index))
+        else:
+            self.fields[3].setFocus()
+            self.fields[3].selectAll()
+
+    def toggle_bit(self, bit, checked):
+        bits = mask_bits(self.fields[3].text())
+        if bits is not None:
+            self.fields[3].setText(signed_mask(bits | bit if checked else bits & ~bit))
+
+    def sync_mask(self, text):
+        bits = mask_bits(text)
+        index = self.preset.findData(signed_mask(bits)) if bits is not None else 0
+        with QSignalBlocker(self.preset):
+            self.preset.setCurrentIndex(max(0, index))
+        for bit, box in self.flags.items():
+            box.setEnabled(bits is not None)
+            box.setChecked(bits is not None and bool(bits & bit))
+        if bits is None:
+            info = ('Expression preserved. Choose a preset or enter an integer to edit flags.'
+                    if self.english else '保留原表达式。选择预设或输入整数后可勾选碰撞类别。')
+        else:
+            other = bits & ~sum(self.flags)
+            info = f'{signed_mask(bits)}  ·  0x{bits:08X}'
+            if other:
+                info += ('  ·  Other bits retained' if self.english else '  ·  保留其他位') + f' 0x{other:08X}'
+        self.mask_info.setText(info)
+
     def accept(self):
         values = []
         for i, field in enumerate(self.fields):
-            if i == 3:
-                selected = field.currentData() if field.currentIndex() >= 0 and field.currentText() == field.itemText(field.currentIndex()) else field.currentText().strip()
-                entered = str(selected)
-            else:
-                entered = field.text().strip()
+            entered = field.text().strip()
             if not entered:
                 entered = TRACE_DEFAULTS[i]
             old_code = expression(self.old_values[i])

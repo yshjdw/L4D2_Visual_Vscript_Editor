@@ -96,7 +96,7 @@ PATTERNS = [
     ('charger', 'charger', 'catalog:CTerrorPlayer.GetZombieType',
      'After IsPlayer, method {"target":"p","owner":"CTerrorPlayer","method":"GetZombieType","parameters":[],"output":"z"}; Charger condition z == 6.'),
     ('ray', 'traceline', 'examples/TraceLine_Statement_Demo.l4vp',
-     'Native TraceLine takes a table, returns bool and updates that table. Check for optional output keys before reading.'),
+     'Native TraceLine takes a table, returns bool and updates that table. Check for optional output keys before reading. Use an unquoted integer mask (default 33579137). Combine CONTENTS bits with OR. Drag the standalone trace result into trace_hit or trace_pos.'),
 ]
 # Full content fingerprints. No filename, local comment, script text or user-defined identifier is indexed.
 CURATED = {

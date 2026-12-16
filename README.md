@@ -14,6 +14,7 @@ L4D2 Visual VScript Editor is a Scratch-inspired block editor for **Left 4 Dead 
 
 ### Features
 
+- **26.21** [Draggable results and ray masks](CHANGELOGS/CHANGELOG_v26.21.md) — Drop a tool into a statement list to get a reusable result. Open TraceLine configuration to pick a preset or combine collision flags.
 - **26.20** adds an optional AI assistant and four editable projects under **File → Open built-in example**. Open **Settings → AI settings**, enter your own key, test the connection and save. Select a block or choose the whole project before sending a request. Review the separate draft before applying. [Guide and verification](CHANGELOGS/CHANGELOG_v26.20.md)
 
 - Drag-and-drop blocks for variables, functions, namespaces, conditions, loops, events, and Think functions.
@@ -92,6 +93,7 @@ As the author is a student with limited time for hands-on programming, AI was us
 ### 主要功能
 
 - **本地 RAG** 在 AI 助手的搭积木模式默认启用。可取消勾选，设置会保留。聊天中显示资料等级和来源。详见[本地知识库](DATA_SOURCES.md#本地-rag)和[首稿实测](reports/rag-2026-12-16/README.md)。
+- **26.21** [可拖动结果与射线掩码](CHANGELOGS/CHANGELOG_v26.21.md) — 将工具拖入语句区即可拖出结果变量。在射线配置中选择预设，或勾选碰撞类别自动计算掩码。
 - **26.20** 新增可选的 AI 助手。进入 **设置 → AI 设置**，填写自己的密钥，测试连接后保存。选择一个积木、分区或全局工程后发送请求，先看草稿，再决定是否应用。
 - **文件 → 打开内置示例** 提供四份可编辑副本，可离线使用。[新版使用与验证说明](CHANGELOGS/CHANGELOG_v26.20.md)
 

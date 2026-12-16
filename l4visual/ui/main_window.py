@@ -886,8 +886,8 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self,'分区限制','当前分区不允许这种积木。');return
         if kind=='event' and section.model.kind!='events':
             QMessageBox.warning(self,'分区限制','事件帽子只能放入事件分区。');return
-        from .dialogs import new_block
-        section.model.blocks.append(new_block(kind));section.update_size();self.mark_dirty()
+        from .dialogs import new_statement
+        section.model.blocks.append(new_statement(kind,section.model));section.update_size();self.mark_dirty()
 
     def delete_dropped_expression(self,expression_id):
         if self.canvas.delete_embedded_block(expression_id):

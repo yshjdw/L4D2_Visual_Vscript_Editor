@@ -6,7 +6,7 @@ from PySide6.QtGui import QColor, QPainter, QDrag, QFont, QPainterPath, QPen, QC
 from PySide6.QtWidgets import (QGraphicsView, QGraphicsScene, QGraphicsProxyWidget, QGraphicsItem, QGraphicsPathItem,
     QWidget, QFrame, QLabel, QLineEdit, QComboBox, QTextEdit, QPlainTextEdit, QHBoxLayout, QVBoxLayout,
     QPushButton, QMenu, QInputDialog, QMessageBox, QScrollArea, QDialog, QSlider, QToolButton, QApplication, QLayout, QSizePolicy)
-from .dialogs import BLOCK_NAMES, DEFAULT_ARGS, new_block, new_block_payload, SectionEditor
+from .dialogs import BLOCK_NAMES, DEFAULT_ARGS, new_block, new_block_payload, new_statement, with_statement_output, SectionEditor
 from ..display_profile import current_profile, block_caption, method_caption, event_caption, parameter_caption, field_caption, method_field_order
 from ..flow_geometry import plan_flow
 from ..scene_geometry import MIN_SCENE, content_scene_rect, include_rect
@@ -1031,6 +1031,11 @@ class BlockWidget(QFrame):
         keys=method_field_order(profile) if block.kind=='method' else FIELD_ORDER.get(block.kind,[])
         for key in keys:
             if block.kind=='entity_for' and key in ('filter','origin','radius') and key not in ENTITY_SEARCH_MODES.get(block.args.get('search','FindByClassname'),ENTITY_SEARCH_MODES['FindByClassname'])['fields']:continue
+            if key=='output' and not block.args.get(key) and block.kind in ('utility','math_call','operator','rawin','summon'):
+                restore=QPushButton('+ Result' if profile.language=='en' else '+ 结果变量')
+                restore.clicked.connect(self.restore_result)
+                fields.addWidget(restore)
+                continue
             if key not in block.args:continue
             if block.kind=='operator' and block.args.get('operator')=='!' and key=='right':continue
             if key=='value' and block.kind=='netprop' and block.args.get('mode')!='set':continue
@@ -1376,7 +1381,10 @@ class BlockWidget(QFrame):
         if key == 'operation' and block.kind == 'array_op':
             if block.args.get('operation') != value:
                 change_array_operation(block,value)
-                self.root_refresh()
+                if not block.args.get('output'):
+                    with_statement_output(block,self.section.model)
+                self.changed()
+                QTimer.singleShot(0,self.root_refresh)
             return
         if key=='operation' and block.kind=='utility':
             if block.args.get('operation')==value:return
@@ -1395,6 +1403,11 @@ class BlockWidget(QFrame):
         self.changed()
         # Rebuilding a proxy while its own combo emits currentTextChanged can
         # invalidate the native popup. Queue the rebuild after the signal ends.
+        QTimer.singleShot(0,self.root_refresh)
+
+    def restore_result(self):
+        with_statement_output(self.block,self.section.model)
+        self.changed()
         QTimer.singleShot(0,self.root_refresh)
 
     def resolve_method_signature(self):
@@ -1484,7 +1497,14 @@ class BlockWidget(QFrame):
         if trace_config and chosen==trace_config:
             from .trace_dialog import TraceLineConfigDialog
             dialog=TraceLineConfigDialog(self.block,None)
-            if dialog.exec():self.changed();QTimer.singleShot(0,self.root_refresh)
+            if dialog.exec():
+                if self.block.args.get('output'):
+                    scene=self.section.scene()
+                    document=getattr(scene,'owner_document',None) or getattr(scene,'document',None)
+                    if document:
+                        rename_references(document,self.block.id,self.block.args['output'])
+                self.changed()
+                QTimer.singleShot(0,self.root_refresh)
             return
         if spawn_config and chosen==spawn_config:
             from .spawn_dialog import SpawnConfigDialog
@@ -2740,7 +2760,7 @@ class Canvas(QGraphicsView):
             payload=json.loads(bytes(mime.data(MIME_FUNCTION_CALL)).decode('utf-8'))
             if not accepts_block(section.model,target_list,'string_call' if payload.get('as_string') else 'call'):
                 event.ignore();return
-            target_list.insert(insert_index,call_block_from_section_payload(payload))
+            target_list.insert(insert_index,with_statement_output(call_block_from_section_payload(payload),section.model))
             QTimer.singleShot(0,section,section.sync_blocks)
         elif mime.hasFormat(MIME_METHOD):
             record=json.loads(bytes(mime.data(MIME_METHOD)).decode('utf-8'))
@@ -2760,7 +2780,7 @@ class Canvas(QGraphicsView):
             actual_kind='expr' if kind=='long_string' else kind.split(':',1)[0]
             if not accepts_block(section.model,target_list,actual_kind):
                 event.ignore();return
-            target_list.insert(insert_index,new_block_payload(kind))
+            target_list.insert(insert_index,new_statement(kind,section.model))
             QTimer.singleShot(0,section,section.sync_blocks)
         elif mime.hasFormat(MIME_EXPR):
             payload=json.loads(bytes(mime.data(MIME_EXPR)).decode())

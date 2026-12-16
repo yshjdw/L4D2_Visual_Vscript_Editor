@@ -45,8 +45,8 @@ UTILITY_BLOCKS = {
         'general', 'ClaimWindow', (_param('key','entity','unknown','实体或键','Entity or key'),
         _param('now','0.0','float','当前时间','Current time'), _param('duration','0.2','float','冷却秒数','Duration')), 'bool'),
     'trace_ray': _entry('TraceLine 射线追踪 → 结果 Table', 'TraceLine ray → result table', 'Vector(0, 0, 0)',
-        '原生 TraceLine(table) 返回布尔值并写入传入的表。此封装接收起点、终点、忽略实体和掩码，返回结果表或 null。读取 pos、enthit 等可选字段前先检查是否存在。',
-        'Native TraceLine(table) returns a boolean and fills its input table. This wrapper takes start, end, ignore and mask and returns the table or null. Check optional fields such as pos and enthit before reading.',
+        '原生 TraceLine(table) 返回布尔值并写入传入的表。此封装接收起点、终点、忽略实体和掩码，返回结果表或 null。掩码用整数，默认 33579137，可在射线配置中选择预设或勾选类别按位或合并。读取 pos、enthit 等可选字段前先检查是否存在。',
+        'Native TraceLine(table) returns a boolean and fills its input table. This wrapper takes start, end, ignore and mask and returns the table or null. Use an integer mask (default 33579137). Pick a preset or combine flags with OR in trace configuration. Check optional fields such as pos and enthit before reading.',
         'trace', 'TraceRay', (
             _param('end','Vector(1000, 0, 0)','Vector','终点 Vector','End Vector'),
             _param('ignore','null','handle','忽略实体','Entity to ignore'),

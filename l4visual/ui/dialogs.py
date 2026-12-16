@@ -110,6 +110,46 @@ def new_block_payload(payload):
         return block
     return new_block(payload)
 
+def with_statement_output(block, section):
+    """Only allocate a local result when inserting a standalone value."""
+    kind, args = block.kind, block.args
+    if kind in ('call', 'array_op'):
+        if str(args.get('return_type', 'unknown')).lower() in ('', 'none', 'void', 'auto', 'unknown'):
+            return block
+    elif kind not in ('utility', 'math_call', 'operator', 'rawin', 'summon', 'trace_line', 'netprop', 'method'):
+        return block
+    if kind == 'netprop' and args.get('mode') != 'get':
+        return block
+    if kind == 'method' and not args.get('output'):
+        return block
+    operation = args.get('operation')
+    base = args.get('output') or ('trace' if operation == 'trace_ray' else operation) or {
+        'summon': 'entity', 'rawin': 'has_key', 'math_call': 'math_result'
+    }.get(kind, 'result')
+    params = section.args.get('params', [])
+    taken = set(params.replace(',', ' ').split() if isinstance(params, str) else params)
+    pending = list(section.blocks)
+    while pending:
+        item = pending.pop()
+        for key in ('output', 'name', 'env', 'variable', 'error', 'key'):
+            value = item.args.get(key)
+            if isinstance(value, str):
+                taken.add(value)
+        for branch in item.branches.values():
+            pending.extend(branch)
+    name = base
+    index = 2
+    while name in taken:
+        name = f'{base}_{index}'
+        index += 1
+    args['output'] = name
+    return block
+
+
+def new_statement(payload, section):
+    return with_statement_output(new_block_payload(payload), section)
+
+
 class SectionEditor(QDialog):
     def __init__(self,section=None, parent=None, document=None):
         super().__init__(parent)

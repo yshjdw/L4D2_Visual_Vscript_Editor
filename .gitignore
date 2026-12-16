@@ -21,3 +21,5 @@ __pycache__/
 /l4visual/*.l4vp
 /*.nut
 /*.vpk
+/*.7z
+/*.zip
