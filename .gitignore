@@ -1,0 +1,23 @@
+# Local build output, recording sessions and media
+/build/
+/YouTube/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Local credentials, settings and conversation history
+.env
+.env.*
+!.env.example
+*.local.ini
+*.history.sqlite3*
+*.log
+*.err
+
+# Personal workspaces and exported mods. Keep the bundled examples.
+/left4dead2/
+/*.l4vp
+/l4visual/*.l4vp
+/*.nut
+/*.vpk

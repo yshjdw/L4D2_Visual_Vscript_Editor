@@ -4,7 +4,7 @@ from copy import deepcopy
 from PySide6.QtCore import Qt, Signal, QMimeData, QPointF, QPoint, QEvent, QTimer, QSize, QSizeF, QRect, QRectF
 from PySide6.QtGui import QColor, QPainter, QDrag, QFont, QPainterPath, QPen, QCursor, QMouseEvent, QContextMenuEvent
 from PySide6.QtWidgets import (QGraphicsView, QGraphicsScene, QGraphicsProxyWidget, QGraphicsItem, QGraphicsPathItem,
-    QWidget, QFrame, QLabel, QLineEdit, QComboBox, QTextEdit, QHBoxLayout, QVBoxLayout,
+    QWidget, QFrame, QLabel, QLineEdit, QComboBox, QTextEdit, QPlainTextEdit, QHBoxLayout, QVBoxLayout,
     QPushButton, QMenu, QInputDialog, QMessageBox, QScrollArea, QDialog, QSlider, QToolButton, QApplication, QLayout, QSizePolicy)
 from .dialogs import BLOCK_NAMES, DEFAULT_ARGS, new_block, new_block_payload, SectionEditor
 from ..display_profile import current_profile, block_caption, method_caption, event_caption, parameter_caption, field_caption, method_field_order
@@ -54,8 +54,8 @@ FIELD_ORDER = {
  'if':['condition'],'while':['condition'],'for':['variable','source'],
  'foreach':['variable','key','source'],'entity_for':['variable','search','filter','origin','radius'],
  'event':['event','env'],'try':['error'],'return':['value'],'throw':['value'],
- 'raw':['source'],'expr':['value'],'utility':['operation','value','parameters'],'summon':['classname','output'],'zspawn':['infected_type','pos'],'trace_line':['start','end','ignore','mask','output'],
- 'operator':['left','operator','right'],'math_call':['function','parameters'],'rawin':['target','key']}
+ 'raw':['source'],'expr':['value'],'utility':['operation','value','parameters','output'],'summon':['classname','output'],'zspawn':['infected_type','pos'],'trace_line':['start','end','ignore','mask','output'],
+ 'operator':['left','operator','right','output'],'math_call':['function','parameters','output'],'rawin':['target','key','output']}
 
 class WrappingFields(QLayout):
     """Keep full sockets visible; wrap the next control instead of shrinking it."""
@@ -597,6 +597,40 @@ class NestedExpressionShape(QFrame):
         p.end()
 
 
+def _comment_action():
+    return '编辑注释…' if current_profile().language == 'zh' else 'Edit comment…'
+
+
+def _edit_comment(target):
+    hint = ('清空内容可删除注释。' if current_profile().language == 'zh'
+            else 'Clear the text to remove the comment.')
+    text, accepted = QInputDialog.getMultiLineText(None, _comment_action(), hint, target.comment)
+    if not accepted or text == target.comment:
+        return False
+    target.comment = text
+    return True
+
+
+class CommentLabel(QLabel):
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # Propagate the wrapped height through nested branch layouts. A
+        # proxy's minimumSize otherwise budgets only one line for this note.
+        height = self.heightForWidth(self.width())
+        if height > 0 and self.minimumHeight() != height:
+            self.setFixedHeight(height)
+
+
+def _comment_label(text):
+    label = CommentLabel()
+    label.setObjectName('visualComment')
+    label.setTextFormat(Qt.PlainText)
+    label.setText('// ' + text)
+    label.setWordWrap(True)
+    label.setStyleSheet('background:#fff2c6;color:#513c14;border-radius:4px;padding:5px 8px;')
+    return label
+
+
 class EmbeddedExpressionWidget(NestedExpressionShape):
     """A nested expression shell with its own precise context menu.
 
@@ -632,6 +666,7 @@ class EmbeddedExpressionWidget(NestedExpressionShape):
 
     def show_menu(self, global_pos=None):
         menu=QMenu(None)
+        comment=menu.addAction(_comment_action())
         switch={}
         if self.nested.kind=='operator':
             from ..math_blocks import OPERATORS
@@ -650,6 +685,10 @@ class EmbeddedExpressionWidget(NestedExpressionShape):
         trace_config=menu.addAction(translated_text('TraceLine 配置工作区...')) if self.nested.kind=='utility' and self.nested.args.get('operation')=='trace_ray' else None
         delete=menu.addAction(translated_text('Delete'))
         chosen=menu.exec(global_pos or QCursor.pos())
+        if chosen==comment:
+            if _edit_comment(self.nested):
+                self.socket.replace({'kind':'embedded_block','block':self.nested.to_dict()})
+            return
         if trace_config and chosen==trace_config:
             from .trace_dialog import TraceLineConfigDialog
             dialog=TraceLineConfigDialog(self.nested,None)
@@ -735,6 +774,10 @@ class ExpressionSlot(QFrame):
             handle=EmbeddedExpressionDragHandle(self)
             pill.bind_menu_target(handle)
             lay.addWidget(handle)
+            if nested.comment:
+                note = _comment_label(nested.comment)
+                note.setMaximumWidth(220)
+                lay.addWidget(pill.bind_menu_target(note))
             name=nested.args.get('method',nested.args.get('function',nested.args.get('operation',nested.kind)))
             if nested.kind=='utility':
                 from ..utility_blocks import UTILITY_BLOCKS, utility_caption
@@ -742,6 +785,10 @@ class ExpressionSlot(QFrame):
                 label=utility_caption(info,current_profile().language,current_profile().style) if info else 'Utility'
             else:
                 label=method_caption(str(name)) if nested.kind=='method' else str(name)
+            long_text=(nested.kind=='expr' and isinstance(nested.args.get('value'),dict)
+                       and nested.args['value'].get('kind')=='multiline')
+            if long_text:
+                label=block_caption('long_string')
             if nested.kind=='expr' and nested.args.get('literal_group'):
                 from ..quick_literals import literal_label, literal_tooltip
                 group=nested.args['literal_group'];value=nested.args['literal_name']
@@ -775,6 +822,8 @@ class ExpressionSlot(QFrame):
                 picker.currentTextChanged.connect(select_math)
                 lay.addWidget(picker)
             elif not receiver_first:lay.addWidget(lab)
+            if long_text:
+                lay.addWidget(ExpressionSlot(EmbeddedOwner(self.owner,nested,self),'value',depth=self.depth+1))
             if self.depth<7 and nested.kind in ('method','call','string_call','array_op','operator','math_call','rawin','utility'):
                 if nested.kind in ('method','array_op'):
                     child=ExpressionSlot(EmbeddedOwner(self.owner,nested,self), 'target', depth=self.depth+1,hint='对象')
@@ -839,8 +888,33 @@ class ExpressionSlot(QFrame):
             pill.bind_menu_target(remove)
             lay.addWidget(remove)
             self.row.addWidget(pill)
+        elif isinstance(val,dict) and (val.get('kind')=='multiline' or
+                (val.get('kind')=='literal' and isinstance(val.get('value'),str)
+                 and (len(val['value'])>80 or '\n' in val['value']))):
+            from PySide6.QtWidgets import QPlainTextEdit
+            from PySide6.QtGui import QTextOption
+            editor=QPlainTextEdit()
+            editor.setObjectName('longStringEditor')
+            editor.setAcceptDrops(False)
+            editor.setFixedWidth(340)
+            editor.setFixedHeight(112)
+            editor.setLineWrapMode(QPlainTextEdit.WidgetWidth)
+            editor.setWordWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
+            editor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            editor.setPlaceholderText('输入长文本，无需引号…' if current_profile().language=='zh' else 'Enter text without quotes…')
+            editor.setStyleSheet('QPlainTextEdit{background:#f4f0df;color:#242c37;border:1px solid #9eb1bc;border-radius:6px;padding:5px;}')
+            editor.setPlainText(val.get('value',''))
+            editor.textChanged.connect(lambda: self.set_value(dict(val,value=editor.toPlainText())))
+            self.row.addWidget(editor)
         elif isinstance(val,dict):
-            editor=QLineEdit('null');editor.setToolTip('复合表达式：请在生成器检查后手动修改')
+            from ..codegen import expression
+            try:
+                preview = expression(val)
+            except (TypeError, ValueError, AttributeError, KeyError):
+                preview = 'null'
+            editor=QLineEdit(preview)
+            editor.setToolTip(preview)
+            editor.setMinimumWidth(min(460,max(75,editor.fontMetrics().horizontalAdvance(preview)+25)))
             editor.textEdited.connect(self.set_value);self.row.addWidget(editor)
         else:
             editor=QLineEdit(str(val) if val is not None else '')
@@ -926,7 +1000,9 @@ class BlockWidget(QFrame):
         outer=QVBoxLayout(self);outer.setContentsMargins(7,5,7,6);outer.setSpacing(3)
         head=QHBoxLayout();head.setSpacing(4);outer.addLayout(head)
         head.addWidget(BlockDragHandle(self))
-        label=QLabel(block_caption(block.kind));label.setStyleSheet('color:white;font-weight:600;');head.addWidget(label)
+        caption_kind = ('long_string' if block.kind=='expr' and isinstance(block.args.get('value'),dict)
+                        and block.args['value'].get('kind')=='multiline' else block.kind)
+        label=QLabel(block_caption(caption_kind));label.setStyleSheet('color:white;font-weight:600;');head.addWidget(label)
         if block.kind=='event':
             from ..event_metadata import event_tip
             label.setToolTip(event_tip(block.args.get('event','')))
@@ -934,6 +1010,8 @@ class BlockWidget(QFrame):
         head.addStretch(1)
         action=QPushButton('⋯');action.setFixedSize(24,24);action.setToolTip('复制 / 删除 / 移动积木')
         action.clicked.connect(lambda:self.menu_actions());head.addWidget(action)
+        if block.comment:
+            outer.addWidget(_comment_label(block.comment))
         if block.kind=='zspawn':self.setToolTip('Native ZSpawn(table) for common and special infected.' if current_profile().language=='en' else '原生 ZSpawn(table)，用于生成普通与特殊感染者。')
         if block.kind=='summon':self.setToolTip(translated_text('根据 classname 与勾选的 KeyValues 创建实体。右键 -> Summon 配置工作区。请检查实体是否可由该 API 创建。'))
         if block.kind=='trace_line':self.setToolTip(translated_text('TraceLine 语句块：设置 start/end/ignore/mask，追踪结果写入 output Table；右键打开配置。'))
@@ -1155,6 +1233,8 @@ class BlockWidget(QFrame):
             # Legacy single-branch blocks and new blocks use the same persistent model.
             block.branches.setdefault('body', [])
         for branch_name,children in block.branches.items():
+            if branch_name=='else' and block.kind=='if' and not self._show_else():
+                continue
             wrapper=QFrame();wrapper._branch_target=(block,branch_name);wrapper.setObjectName('branch_drop_zone')
             wrapper.setStyleSheet('QFrame{background:#161e2b;border-left:5px solid #e0ae55;border-radius:4px;}')
             l=QVBoxLayout(wrapper);l.setContentsMargins(11,6,4,7);l.setSpacing(4)
@@ -1237,10 +1317,16 @@ class BlockWidget(QFrame):
         super().resizeEvent(event)
         self._layout_timer.start(0)
 
+    def _show_else(self):
+        branches = self.block.branches
+        return (bool(branches.get('else')) or self.block.id in self.section.expanded_else
+                or any(key.startswith('elif__') for key in branches))
+
     def _add_if_branch(self):
         branches=self.block.branches
-        if 'else' not in branches:
-            branches['else']=[]
+        if 'else' not in branches or not self._show_else():
+            self.section.expanded_else.add(self.block.id)
+            branches.setdefault('else',[])
         else:
             from uuid import uuid4
             key='elif__'+uuid4().hex[:8]
@@ -1366,6 +1452,7 @@ class BlockWidget(QFrame):
     def menu_actions(self,position=None):
         menu=QMenu(None)
         menu.setAttribute(Qt.WA_DeleteOnClose,False)
+        comment=menu.addAction(_comment_action())
         if self.block.kind=='var' and container_kind(self.block):
             define=menu.addAction(translated_text('打开独立数据工作区'))
             menu.addSeparator()
@@ -1385,7 +1472,8 @@ class BlockWidget(QFrame):
         menu.addSeparator()
         delete=menu.addAction(translated_text('Delete'))
         chosen=menu.exec(position or QCursor.pos())
-        if chosen==define:self.open_definition();return
+        if chosen==comment:self.section.edit_comment(self.block);return
+        if define and chosen==define:self.open_definition();return
         if edit_args and chosen==edit_args:
             self.edit_argument_slots()
             return
@@ -1444,15 +1532,17 @@ class DragTitle(QLabel):
         super().mousePressEvent(event)
 
     def show_actions(self, global_pos=None):
-        menu=QMenu(self)
-        edit=menu.addAction('编辑分区属性')
+        menu=QMenu(None)
+        comment=menu.addAction(_comment_action())
+        edit=menu.addAction(translated_text('编辑分区属性')) if self.section.model.kind!='init' else None
         delete=menu.addAction('删除分区及内部积木') if self.section.model.kind not in ('init','data') else None
         action=menu.exec(global_pos or QCursor.pos())
-        if action==edit:self.section.edit_section()
+        if action==comment:self.section.edit_comment(self.section.model)
+        elif edit and action==edit:self.section.edit_section()
         elif delete is not None and action==delete:self.section.delete_section()
 
     def contextMenuEvent(self,event):
-        self.show_actions(event.globalPos())
+        self.show_actions(QCursor.pos())
         event.accept()
 
     def mouseMoveEvent(self,event):
@@ -1559,6 +1649,7 @@ class SectionItem(QGraphicsProxyWidget):
     moved=Signal();changed=Signal()
     def __init__(self,section,catalog):
         super().__init__();self.model=section;self.catalog=catalog
+        self.expanded_else=set()
         self._authorized_position=True
         self.setFlag(QGraphicsItem.ItemIsMovable,False);self.setFlag(QGraphicsItem.ItemIsSelectable,True)
         self.setFlag(QGraphicsItem.ItemSendsGeometryChanges,True)
@@ -1590,20 +1681,19 @@ class SectionItem(QGraphicsProxyWidget):
         heading.setToolTip('抓取标题移动分区；双击修改分区属性')
         heading.setStyleSheet('background:#3b5274;color:#fff;padding:12px;border-radius:7px;font-size:14px;font-weight:bold;')
         heading.mouseDoubleClickEvent=lambda event:self.edit_section()
-        if self.model.kind not in ('init','data'):
-            title_row=QHBoxLayout();title_row.setContentsMargins(0,0,0,0)
-            title_row.addWidget(heading,1)
-            section_menu=QPushButton('⋯')
-            section_menu.setToolTip('编辑 / 删除分区')
-            section_menu.setFixedSize(28,28)
-            section_menu.clicked.connect(lambda checked=False,h=heading:h.show_actions(QCursor.pos()))
-            title_row.addWidget(section_menu,0)
-            if self.model.kind=='function':
-                title_row.addWidget(FunctionCallHandle(self),0)
-                title_row.addWidget(FunctionCallHandle(self,as_string=True),0)
-            layout.addLayout(title_row)
-        else:
-            layout.addWidget(heading)
+        title_row=QHBoxLayout();title_row.setContentsMargins(0,0,0,0)
+        title_row.addWidget(heading,1)
+        section_menu=QPushButton('⋯')
+        section_menu.setToolTip('分区操作' if current_profile().language=='zh' else 'Section actions')
+        section_menu.setFixedSize(28,28)
+        section_menu.clicked.connect(lambda checked=False,h=heading:h.show_actions(QCursor.pos()))
+        title_row.addWidget(section_menu,0)
+        if self.model.kind=='function':
+            title_row.addWidget(FunctionCallHandle(self),0)
+            title_row.addWidget(FunctionCallHandle(self,as_string=True),0)
+        layout.addLayout(title_row)
+        if self.model.comment:
+            layout.addWidget(_comment_label(self.model.comment))
         if self.model.kind=='function':
             params=self.model.args.get('params',[])
             if isinstance(params,str):params=[x.strip() for x in params.split(',') if x.strip()]
@@ -1624,18 +1714,26 @@ class SectionItem(QGraphicsProxyWidget):
             label.setStyleSheet('color:#e8c27a;font-weight:bold;background:transparent;')
             container_layout.addWidget(label)
             layout.addWidget(root)
+        self._rows = {}
+        self._block_layout = container_layout
+        self._first_row = container_layout.count()
         for block in self.model.blocks:
-            container_layout.addWidget(BlockWidget(self,block,self.model.blocks,self.changed.emit,self.refresh))
+            widget = BlockWidget(self,block,self.model.blocks,self.changed.emit,self.refresh)
+            container_layout.addWidget(widget)
+            self._rows[block.id] = (widget, deepcopy(block))
         if not self.model.blocks:
             empty=QLabel('将变量和数据操作积木拖入根容器内部' if current_profile().language=='zh' else 'Drop variable and data blocks into the root container');empty.setStyleSheet('color:#91a6c4;padding:18px;');container_layout.addWidget(empty)
-        if self.widget() is not None:self.setWidget(None)
+        old = self.widget()
+        if old is not None:
+            self.setWidget(None)
+            old.deleteLater()
         localize_widget_tree(panel)
         panel.adjustSize()
         self.setWidget(panel)
         # Do not assume heightForWidth of the nested flow will be propagated
         # automatically by QGraphicsProxyWidget. Recompute once widget geometry
         # has been settled by Qt, then expand panel and proxy accordingly.
-        QTimer.singleShot(0,self._finish_geometry)
+        self.schedule_geometry_update()
         self.updateGeometry()
         # Resizing/rebuilding the proxy must never reposition its section.
         # Automatic layout may resize a section, but may not change its scene origin.
@@ -1643,6 +1741,36 @@ class SectionItem(QGraphicsProxyWidget):
             self._authorized_position=True
             try:self.setPos(fixed_position)
             finally:self._authorized_position=False
+    def sync_blocks(self):
+        """Reuse each unchanged top-level subtree, including its live socket bindings."""
+        blocks = self.model.blocks
+        ids = {b.id for b in blocks}
+        if not self._rows or not blocks or len(ids) != len(blocks):
+            self.update_size()
+            return
+        layout = self._block_layout
+        for key in self._rows.keys() - ids:
+            widget, _ = self._rows.pop(key)
+            layout.removeWidget(widget)
+            widget.hide()
+            widget.deleteLater()
+        for i, block in enumerate(blocks, self._first_row):
+            widget, snapshot = self._rows.get(block.id, (None, None))
+            if widget is None or widget.block is not block or widget.collection is not blocks or snapshot != block:
+                if widget is not None:
+                    layout.removeWidget(widget)
+                    widget.hide()
+                    widget.deleteLater()
+                widget = BlockWidget(self,block,blocks,self.changed.emit,self.refresh)
+                localize_widget_tree(widget)
+                self._rows[block.id] = (widget, deepcopy(block))
+            if i >= layout.count() or layout.itemAt(i).widget() is not widget:
+                if layout.indexOf(widget) >= 0:
+                    layout.removeWidget(widget)
+                layout.insertWidget(i, widget)
+                widget.show()
+        self.schedule_geometry_update()
+
     def schedule_geometry_update(self):
         if getattr(self,'_geometry_refresh_pending',False):return
         self._geometry_refresh_pending=True
@@ -1738,6 +1866,10 @@ class SectionItem(QGraphicsProxyWidget):
                 board.load(doc)
                 board.updated.emit()
             QTimer.singleShot(0,finish_deletion)
+
+    def edit_comment(self, target):
+        if _edit_comment(target):
+            QTimer.singleShot(0, self, self.refresh)
 
     def edit_section(self):
         if self.model.kind=='init':
@@ -1838,6 +1970,13 @@ class VisualScene(QGraphicsScene):
     def raise_item(self,item):
         self._z_counter+=1
         item.setZValue(self._z_counter)
+
+    def refresh_blocks(self, ids=None):
+        for sid,item in self.items_by_id.items():
+            if ids is None or sid in ids:
+                item.sync_blocks()
+        self.update_connections()
+        self.recalculate_bounds(expand_only=True)
 
     def refresh_sections(self,ids=None):
         # Critical: never self.clear() or load() during block editing.
@@ -1943,6 +2082,42 @@ class Canvas(QGraphicsView):
         self.current_document=document
         self.board.show_data_sections=show_data_sections
         self.board.load(document)
+    def sync_preview(self, document, show_data_sections=False):
+        """Reconcile a detached AI preview. Keep unchanged model objects bound to their widgets."""
+        old = self.current_document
+        if old is None or old.id != document.id or self.board.show_data_sections != show_data_sections:
+            self.load_document(document,show_data_sections)
+            return
+        existing = {section.id:section for section in old.sections}
+        ids = [s.id for s in document.sections]
+        if [sid for sid in ids if sid in existing] != list(existing):
+            # Structural removal/reordering must restore scene stacking and detach old proxies.
+            self.load_document(document,show_data_sections)
+            return
+        dirty = set()
+        self.current_document = self.board.document = document
+        for i, new in enumerate(document.sections):
+            prev = existing.get(new.id)
+            if prev is None:
+                self.board.add_section_item(new)
+                continue
+            if (prev.kind,prev.name,prev.args,prev.comment,prev.x,prev.y) != (
+                    new.kind,new.name,new.args,new.comment,new.x,new.y):
+                if prev.kind != new.kind:
+                    self.load_document(document,show_data_sections)
+                    return
+                item = self.board.items_by_id.get(new.id)
+                if item is not None:
+                    item.model = new
+                    item.update_size()
+                continue
+            if prev.blocks != new.blocks:
+                retained = {b.id:b for b in prev.blocks}
+                prev.blocks[:] = [retained[b.id] if retained.get(b.id)==b else b for b in new.blocks]
+                dirty.add(prev.id)
+            document.sections[i] = prev
+        self.board.refresh_blocks(dirty)
+
     def focus_diagnostic(self, section_id, block_id=''):
         """Show the affected block centered horizontally, near the viewport top."""
         section=self.board.items_by_id.get(section_id)
@@ -2039,7 +2214,7 @@ class Canvas(QGraphicsView):
             if hit is None and not (root.rect().contains(local) or
                                     section.boundingRect().contains(section.mapFromScene(scene_point))):
                 continue
-            control=_precise_control_at(root,local,(QLineEdit,QTextEdit,EmbeddedVariableReference))
+            control=_precise_control_at(root,local,(QLineEdit,QTextEdit,QPlainTextEdit,EmbeddedVariableReference))
             return root,control if control is not None else hit
         return None,None
 
@@ -2088,11 +2263,11 @@ class Canvas(QGraphicsView):
     def _forward_text_context(self,widget,event):
         if isinstance(widget,QLineEdit):
             menu=widget.createStandardContextMenu()
-            menu.exec(event.globalPos())
+            menu.exec(self.viewport().mapToGlobal(event.pos()))
             return True
         if widget is not None:
             position=_local_pointer_pos(widget,self,event.pos())
-            routed=QContextMenuEvent(QContextMenuEvent.Mouse,position,event.globalPos())
+            routed=QContextMenuEvent(QContextMenuEvent.Mouse,position,self.viewport().mapToGlobal(event.pos()))
             QApplication.sendEvent(widget,routed)
             return True
         return False
@@ -2107,7 +2282,7 @@ class Canvas(QGraphicsView):
 
     def _nested_press_target(self,viewport_pos):
         shell,hit=self._expression_at_viewport(viewport_pos)
-        if shell is None:return None
+        if shell is None or isinstance(hit,QPlainTextEdit):return None
         # Text editors, variable references and controls keep their native
         # handling.  Grip/background/labels may initiate a block drag.
         if isinstance(hit,(QLineEdit,QTextEdit,QComboBox,QPushButton,EmbeddedVariableReference)):
@@ -2160,6 +2335,12 @@ class Canvas(QGraphicsView):
             # Route all phases of a single mouse gesture to one editor, even
             # if it lies outside an ancestor's stale input rectangle.
             if event.type()==QEvent.ContextMenu:
+                _, hit = self._precise_widget_at(event.pos())
+                if isinstance(hit,QPlainTextEdit):return False
+                if isinstance(hit, DragTitle):
+                    hit.show_actions(self.viewport().mapToGlobal(event.pos()))
+                    event.accept()
+                    return True
                 editor=self._text_editor_at_viewport(event.pos())
                 if editor is not None and self._forward_text_context(editor,event):
                     event.accept();return True
@@ -2188,7 +2369,7 @@ class Canvas(QGraphicsView):
                     return True
                 shell,hit=self._expression_at_viewport(event.pos())
                 if shell is not None and not isinstance(hit,(QLineEdit,QTextEdit,EmbeddedVariableReference)):
-                    shell.show_menu(event.globalPos())
+                    shell.show_menu(self.viewport().mapToGlobal(event.pos()))
                     event.accept()
                     return True
             if event.type()==QEvent.MouseButtonPress and event.button()==Qt.LeftButton:
@@ -2360,7 +2541,7 @@ class Canvas(QGraphicsView):
         document=getattr(self.board,'owner_document',None) or self.current_document
         if not document or not remove_block(document,block_id):
             return False
-        self.board.refresh_sections()
+        self.board.refresh_blocks()
         self.edited.emit()
         return True
 
@@ -2369,7 +2550,7 @@ class Canvas(QGraphicsView):
         document=getattr(self.board,'owner_document',None) or self.current_document
         if not document or not remove_embedded_expression(document,expression_id):
             return False
-        self.board.refresh_sections()
+        self.board.refresh_blocks()
         self.edited.emit()
         return True
 
@@ -2461,7 +2642,7 @@ class Canvas(QGraphicsView):
         if moving and not (modifiers & Qt.ControlModifier):
             if not remove_block(document,moving):return False
         socket.replace(value)
-        if moving:QTimer.singleShot(0,self.board.refresh_sections)
+        if moving:QTimer.singleShot(0,self.board,self.board.refresh_blocks)
         self.edited.emit()
         return True
 
@@ -2519,7 +2700,7 @@ class Canvas(QGraphicsView):
             except ValueError as exc:
                 QMessageBox.warning(self,'ScriptScope 引用',str(exc));event.ignore();return
             target_list.insert(insert_index,new_member)
-            QTimer.singleShot(0,self.board.refresh_sections)
+            QTimer.singleShot(0,self.board,self.board.refresh_blocks)
         elif mime.hasFormat(MIME_EMBEDDED_COPY):
             event.ignore();return
         elif mime.hasFormat(MIME_MOVE):
@@ -2539,7 +2720,7 @@ class Canvas(QGraphicsView):
                 except ValueError as exc:
                     QMessageBox.warning(self,'ScriptScope 引用',str(exc));event.ignore();return
                 target_list.insert(insert_index,new_member)
-                QTimer.singleShot(0,self.board.refresh_sections)
+                QTimer.singleShot(0,self.board,self.board.refresh_blocks)
                 self.edited.emit()
                 event.acceptProposedAction()
                 return
@@ -2551,34 +2732,36 @@ class Canvas(QGraphicsView):
                 target_list.insert(insert_index,clone_with_definitions(owning_document,found[2]))
             elif not move_block(owning_document,block_id,section.model,target_list,insert_index):
                 event.ignore();return
-            # Rebuild visible widgets only; never clear scene or reset section origins.
-            QTimer.singleShot(0,self.board.refresh_sections)
+            touched = {section.model.id}
+            if source_section and not event.keyboardModifiers() & Qt.ControlModifier:
+                touched.add(source_section.id)
+            QTimer.singleShot(0, self.board, lambda: self.board.refresh_blocks(touched))
         elif mime.hasFormat(MIME_FUNCTION_CALL):
             payload=json.loads(bytes(mime.data(MIME_FUNCTION_CALL)).decode('utf-8'))
             if not accepts_block(section.model,target_list,'string_call' if payload.get('as_string') else 'call'):
                 event.ignore();return
             target_list.insert(insert_index,call_block_from_section_payload(payload))
-            QTimer.singleShot(0,section.refresh)
+            QTimer.singleShot(0,section,section.sync_blocks)
         elif mime.hasFormat(MIME_METHOD):
             record=json.loads(bytes(mime.data(MIME_METHOD)).decode('utf-8'))
             if not accepts_block(section.model,target_list,'method'):
                 event.ignore();return
             block=block_from_method(record)
             target_list.insert(insert_index,block)
-            QTimer.singleShot(0,section.refresh)
+            QTimer.singleShot(0,section,section.sync_blocks)
         elif mime.hasFormat(MIME_EVENT):
             if section.model.kind!='events':event.ignore();return
             payload=json.loads(bytes(mime.data(MIME_EVENT)).decode('utf-8'))
             block=new_block('event');block.args['event']=payload['name'];block.args['env']='env'
             target_list.insert(insert_index,block)
-            QTimer.singleShot(0,section.refresh)
+            QTimer.singleShot(0,section,section.sync_blocks)
         elif mime.hasFormat(MIME_BLOCK):
             kind=bytes(mime.data(MIME_BLOCK)).decode()
-            actual_kind=kind.split(':',1)[0]
+            actual_kind='expr' if kind=='long_string' else kind.split(':',1)[0]
             if not accepts_block(section.model,target_list,actual_kind):
                 event.ignore();return
             target_list.insert(insert_index,new_block_payload(kind))
-            QTimer.singleShot(0,section.refresh)
+            QTimer.singleShot(0,section,section.sync_blocks)
         elif mime.hasFormat(MIME_EXPR):
             payload=json.loads(bytes(mime.data(MIME_EXPR)).decode())
             resolved=payload.get('path') or reference_for_symbol(owning_document,payload.get('id')) or payload['name']

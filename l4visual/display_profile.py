@@ -29,6 +29,8 @@ def use_profile(language: str, style: str):
     return _ACTIVE
 
 _ZH_KINDS = {
+ 'long_string':'长字符串',
+ 'utility':'工具积木','rawin':'检查表成员',
  'var':'定义变量','assign':'设置变量','member':'设置成员','method':'官方方法',
  'call':'调用函数','netprop':'读取 / 修改网络属性','event':'游戏事件',
  'if':'如果','while':'当条件成立时重复','for':'按次数重复','entity_for':'逐个查找实体',
@@ -37,6 +39,8 @@ _ZH_KINDS = {
  'return':'返回结果','break':'结束循环','continue':'跳过当前循环','throw':'抛出异常',
 }
 _EN_KINDS = {
+ 'long_string':'Long string',
+ 'utility':'Utility','rawin':'Check table key',
  'var':'Define variable','assign':'Set variable','member':'Set member','method':'Official method',
  'call':'Call function','netprop':'Read / write netprop','event':'Game event',
  'if':'If','while':'Repeat while','for':'Counted loop','entity_for':'Find each entity',
@@ -226,6 +230,7 @@ _MENU_EN = {
  '实体获取与组合实例':'Entity lookup examples',
  '新增分区':'Add section','新增事件监听分区':'Add event section',
  '预览 / 检查':'Preview / validate','外部自定义 API':'External APIs',
+ '打开内置示例':'Open built-in example','AI 设置':'AI settings','AI 助手':'AI assistant',
  'API 数据库信息':'API catalog information','编辑器使用指南 / Editor Guide':'Editor user guide','新建文件':'New file',
  '添加分区':'Add section','保存':'Save','生成代码':'Generate code',
  '导出 .nut':'Export .nut','编辑':'Edit','＋函数':'＋Function','＋复杂变量':'＋Complex variable',

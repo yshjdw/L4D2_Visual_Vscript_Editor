@@ -17,6 +17,7 @@ def _param(name, default, kind, zh, en):
 
 
 UTILITY_GROUPS = {
+    'general': ('文本与计时', 'Text and timing'),
     'players': ('玩家与武器', 'Players & weapons'),
     'inventory': ('背包与槽位', 'Inventory & slots'),
     'entities': ('实体查找与检查', 'Entity lookup & checks'),
@@ -25,9 +26,27 @@ UTILITY_GROUPS = {
 }
 
 UTILITY_BLOCKS = {
+    'parse_config': _entry('解析配置文本 key=value', 'Parse key=value configuration', 'configText',
+        '按行解析十进制数值，跳过空行、注释和无效值。空文本返回空表。仅解析数据，不运行代码。',
+        'Parse decimal values by line. Skip comments and malformed values. Null input yields an empty table.',
+        'general', 'ParseConfig', return_type='table'),
+    'config_number': _entry('读取配置数值或默认值', 'Config value or default', 'configValues',
+        '按键取数，缺失时使用默认值。整数默认值要求整数，布尔默认值只接受 0 或 1。',
+        'Read a key or use its fallback. Integer defaults require integers. Boolean defaults accept only 0 or 1.',
+        'general', 'ConfigNumber', (_param('key','"interval"','string','配置键','Key'),
+        _param('fallback','0.5','unknown','默认值','Fallback')), 'unknown'),
+    'string_contains': _entry('字符串包含子串', 'String contains substring', '""',
+        '区分大小写。查找位置为 0 也算命中，非字符串返回 false。',
+        'Case sensitive. A match at offset zero counts. Non-strings return false.',
+        'general', 'StringContains / find', (_param('needle','""','string','查找','Find'),), 'bool'),
+    'claim_window': _entry('按键检查并开始冷却', 'Claim cooldown by key', 'marks',
+        '使用独立 Table。冷却中返回 false，否则记录到期时间并返回 true。不同实体互不影响。时间单位为秒。',
+        'Use a dedicated table. Return false during cooldown, otherwise record expiry and return true. Independent per key, in seconds.',
+        'general', 'ClaimWindow', (_param('key','entity','unknown','实体或键','Entity or key'),
+        _param('now','0.0','float','当前时间','Current time'), _param('duration','0.2','float','冷却秒数','Duration')), 'bool'),
     'trace_ray': _entry('TraceLine 射线追踪 → 结果 Table', 'TraceLine ray → result table', 'Vector(0, 0, 0)',
-        '原生 L4D2 TraceLine(table)：start 起点、end 终点、ignore 忽略实体、mask 碰撞掩码；返回含 hit/pos/enthit/fraction 等字段的 Table，输入无效时返回 null。',
-        'Native L4D2 TraceLine(table): start/end Vectors, ignored entity and collision mask. Returns a result table containing hit, pos, enthit and fraction, or null for invalid input.',
+        '原生 TraceLine(table) 返回布尔值并写入传入的表。此封装接收起点、终点、忽略实体和掩码，返回结果表或 null。读取 pos、enthit 等可选字段前先检查是否存在。',
+        'Native TraceLine(table) returns a boolean and fills its input table. This wrapper takes start, end, ignore and mask and returns the table or null. Check optional fields such as pos and enthit before reading.',
         'trace', 'TraceRay', (
             _param('end','Vector(1000, 0, 0)','Vector','终点 Vector','End Vector'),
             _param('ignore','null','handle','忽略实体','Entity to ignore'),
@@ -71,7 +90,7 @@ UTILITY_BLOCKS = {
         'GetPlayerFromUserID(userid); invalid IDs may return null', 'players', 'GetPlayerFromUserID',return_type='handle'),
     'player_from_event': _entry('从 (事件 env) 获取玩家实体', 'Player from (event env)', 'env',
         '读取 env.userid；仅用于包含 userid 字段的事件',
-        'Read env.userid; use only with events that provide userid', 'players', 'GetPlayerFromUserID(env)',return_type='handle'),
+        'Read env.userid; use only with events that provide userid', 'players', 'GetPlayerFromUserID(env.userid)',return_type='handle'),
     'active_weapon': _entry('获取 (玩家) 手上的武器', 'Active weapon of (player)', 'player',
         'player.GetActiveWeapon()；玩家必须是有效实体',
         'player.GetActiveWeapon(); the player handle must be valid', 'players', 'GetActiveWeapon',return_type='handle'),
@@ -156,6 +175,37 @@ UTILITY_BLOCKS = {
 }
 
 
+# Semantic first input, separate from the remaining positional sockets.
+_VALUE_ROLES = {
+    "parse_config":"configText", "config_number":"configTable", "string_contains":"text",
+    "claim_window":"dedicatedTable", "trace_ray":"startVector", "entity_from_index":"entityIndex",
+    "player_from_userid":"userId", "player_from_event":"eventWithUserid",
+    "find_classname":"classname", "find_name":"targetName", "remove_weapon_prefix":"classname",
+}
+
+
+def utility_contract(op):
+    info = UTILITY_BLOCKS[op]
+    role = _VALUE_ROLES.get(op, info["default"])
+    access = dict(kind="utility",operation=op,status="direct")
+    if op == "claim_window":
+        access.update(status="guarded",hint="Use a dedicated Table variable. Pass key, current time and cooldown in seconds.")
+    return dict(value=role,parameters=[dict(name=p["name"],type=p["type"]) for p in info["params"]],
+                returns=info["return_type"],ai_access=access)
+
+
+def utility_matches(query):
+    name = query.strip().casefold()
+    for prefix in ("utility.", "l4vp_utils.", "::l4vp_utils."):
+        if name.startswith(prefix):
+            name = name[len(prefix):]
+            break
+    for op, info in UTILITY_BLOCKS.items():
+        if name in (op,op.replace("_",""),info["professional"].casefold(),info["zh"].casefold(),info["en"].casefold()):
+            return op
+    return None
+
+
 def utility_caption(info, language='en', style='general'):
     return info['professional'] if style == 'professional' else info['en' if language=='en' else 'zh']
 
@@ -177,6 +227,8 @@ def change_utility_operation(block, operation):
     old_names=[s.get('name') for s in block.args.get('parameter_specs',[])]
     value=block.args.get('value',old.get('default'))
     new=create_utility_args(operation)
+    if 'output' in block.args:
+        new['output']=block.args['output']
     if value is not None and value != old.get('default'):
         new['value']=value
     for i,spec in enumerate(new.get('parameter_specs',[])):
@@ -211,6 +263,10 @@ def emit_utility(args, expression):
     if operation in direct:
         return direct[operation]()
     helpers = {
+        'parse_config': 'ParseConfig',
+        'config_number': 'ConfigNumber',
+        'string_contains': 'StringContains',
+        'claim_window': 'ClaimWindow',
         'remove_weapon_prefix': 'RemoveWeaponPrefix',
         'entity_valid': 'Valid',
         'safe_active_weapon': 'SafeActiveWeapon',

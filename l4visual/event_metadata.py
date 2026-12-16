@@ -26,9 +26,9 @@ LEGACY_EVENT_FIELDS = {
 
 # Use the supplied documented schema where available; preserve conservative legacy suggestions only for missing entries.
 EVENT_FIELDS = dict(LEGACY_EVENT_FIELDS)
-from .official_docs import official_events
+from .official_docs import official_events, event_fields
 for _event_name, _event_doc in official_events().items():
-    EVENT_FIELDS[_event_name]=[field['name'] for field in _event_doc['fields']]
+    EVENT_FIELDS[_event_name]=event_fields(_event_name)
 
 
 def event_group(name, original=''):
@@ -41,6 +41,11 @@ def event_group(name, original=''):
  return '其他游戏事件'
 
 def event_tip(name, fields=None):
+    from .catalog_notes import editor_note
+    note = editor_note(name)
+    return _event_tip(name,fields) + ('\n'+note if note else '')
+
+def _event_tip(name, fields=None):
     from .display_profile import current_profile
     if current_profile().language=='en':
         fs=fields if fields is not None else EVENT_FIELDS.get(name,[])

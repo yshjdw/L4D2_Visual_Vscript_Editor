@@ -9,7 +9,7 @@ from ..project_files import norm_path, folder_set, rename_prefix, remove_prefix,
 from PySide6.QtCore import Qt,QMimeData,QTimer,QSettings
 from PySide6.QtGui import QAction,QDrag,QFont
 from PySide6.QtWidgets import (QMainWindow,QDockWidget,QTreeWidget,QTreeWidgetItem,QLineEdit,
- QWidget,QVBoxLayout,QHBoxLayout,QPushButton,QLabel,QTabWidget,QPlainTextEdit,QFileDialog,QMessageBox,
+ QWidget,QVBoxLayout,QHBoxLayout,QPushButton,QLabel,QTabWidget,QPlainTextEdit,QFileDialog,QMessageBox,QStackedWidget,
  QInputDialog,QListWidget,QListWidgetItem,QDialog,QFormLayout,QDialogButtonBox,QComboBox,QMenu,QSplitter,QApplication,QProgressDialog)
 from ..models import Project,ScriptDocument,Section,default_project
 from ..storage import save_project,load_project
@@ -209,7 +209,10 @@ class MainWindow(QMainWindow):
         self.output_tabs=QTabWidget()
         self.output_tabs.addTab(self.preview,'Squirrel .nut 预览')
         self.output_tabs.addTab(self.issues,'静态检查')
-        splitter=QSplitter(Qt.Vertical);splitter.addWidget(self.canvas);splitter.addWidget(self.output_tabs);splitter.setSizes([650,245]);self.setCentralWidget(splitter)
+        splitter=QSplitter(Qt.Vertical);splitter.addWidget(self.canvas);splitter.addWidget(self.output_tabs);splitter.setSizes([650,245])
+        self.workspace=QStackedWidget()
+        self.workspace.addWidget(splitter)
+        self.setCentralWidget(self.workspace)
         # 左侧工程树
         self.project_tree=ProjectTree();self.project_tree.setHeaderLabels(['工程 / scripts/vscripts/ · 拖动 .nut 到槽位']);self.project_tree.setMinimumWidth(230)
         self.project_tree.blockDropped.connect(self.delete_dropped_block)
@@ -246,6 +249,14 @@ class MainWindow(QMainWindow):
         self.event_browser.itemDoubleClicked.connect(self.insert_event)
         dock3=QDockWidget('L4D2 API 资料库（离线）',self);dock3.setObjectName('apiDock');dock3.setWidget(api);self.addDockWidget(Qt.RightDockWidgetArea,dock3)
         self.api_dock=dock3
+        from .ai_panel import AssistantPanel
+        self.ai_panel=AssistantPanel(self)
+        self.ai_dock=QDockWidget('AI 助手',self)
+        self.ai_dock.setObjectName('aiDock')
+        self.ai_dock.setWidget(self.ai_panel)
+        self.addDockWidget(Qt.RightDockWidgetArea,self.ai_dock)
+        self.tabifyDockWidget(self.api_dock,self.ai_dock)
+        self.api_dock.raise_()
         toggle_api=QPushButton('展开 / 收起 API 字典')
         toggle_api.clicked.connect(lambda:self.show_dock(dock3) if not dock3.isVisible() else dock3.hide())
         self.statusBar().addPermanentWidget(toggle_api)
@@ -256,6 +267,7 @@ class MainWindow(QMainWindow):
         menu=self.menuBar().addMenu('文件')
         self.action(menu,'新建工程','Ctrl+N',self.new_project)
         self.action(menu,'打开 .l4vp 工程','Ctrl+O',self.open_project)
+        self.action(menu,'打开内置示例',None,self.open_example)
         self.action(menu,'保存工程','Ctrl+S',self.save)
         self.action(menu,'工程另存为','Ctrl+Shift+S',self.save_as)
         menu.addSeparator();self.action(menu,'新建 .nut 文件',None,self.add_document)
@@ -263,6 +275,7 @@ class MainWindow(QMainWindow):
         self.action(menu,'批量导出工程 .nut',None,self.export_all)
         self.action(menu,'导出 VPK 模组',None,self.export_vpk)
         settings_menu=self.menuBar().addMenu('设置 / Settings')
+        self.action(settings_menu,'AI 设置',None,self.ai_panel.settings)
         self.action(settings_menu,'语言与模块风格 / Language & Block style',None,self.edit_display_settings)
         self.ignore_check_action=QAction('忽略静态检查，允许导出 NUT / VPK',self)
         self.ignore_check_action.setCheckable(True)
@@ -277,7 +290,7 @@ class MainWindow(QMainWindow):
             lambda enabled:self.preferences.setValue('updates/check_on_startup',bool(enabled)))
         settings_menu.addAction(self.check_updates_on_startup_action)
         view_menu=self.menuBar().addMenu('视图')
-        for dock_widget in (self.project_dock,self.palette_dock,self.api_dock):
+        for dock_widget in (self.project_dock,self.palette_dock,self.api_dock,self.ai_dock):
             act=dock_widget.toggleViewAction()
             view_menu.addAction(act)
         view_menu.addSeparator()
@@ -295,6 +308,10 @@ class MainWindow(QMainWindow):
         self.action(tool,'API 数据库信息',None,self.catalog_about)
         self.action(tool,'导出已恢复的 Data 分区 / Export recovered Data',None,self.export_recovered_workspaces)
         bar=self.addToolBar('编辑')
+        assistant=QAction('AI 助手',self)
+        assistant.triggered.connect(lambda:self.show_dock(self.ai_dock))
+        bar.addAction(assistant)
+        bar.addSeparator()
         for label,callback in [('新建工程',self.new_project),('新建文件',self.add_document),('添加分区',self.add_section),('保存',self.save),('生成代码',self.update_preview),('导出 .nut',self.export_current)]:
             action=QAction(label,self);action.triggered.connect(callback);bar.addAction(action)
         bar.addSeparator()
@@ -351,6 +368,8 @@ class MainWindow(QMainWindow):
         self.project_dock.setWindowTitle('Project' if english else '工程栏')
         self.palette_dock.setWindowTitle('Block library' if english else '积木工具库')
         self.api_dock.setWindowTitle('L4D2 API catalog (offline)' if english else 'L4D2 API 资料库（离线）')
+        self.ai_dock.setWindowTitle(menu_caption('AI 助手'))
+        self.ai_panel.retranslate()
         self.output_tabs.setTabText(0,'Squirrel .nut preview' if english else 'Squirrel .nut 预览')
         self.output_tabs.setTabText(1,'Validation' if english else '静态检查')
         self.api_tabs.setTabText(0,'Methods' if english else '方法')
@@ -362,7 +381,7 @@ class MainWindow(QMainWindow):
         self.event_browser.setHeaderLabels([translated_text('事件'),translated_text('分类')])
         self.populate_catalog(self.api_filter.text())
         self.project_tree.setHeaderLabels(['Project / scripts/vscripts/ · drag .nut to socket' if english else '工程 / scripts/vscripts/ · 拖动 .nut 到槽位'])
-        for dock in (self.project_dock,self.palette_dock,self.api_dock):
+        for dock in (self.project_dock,self.palette_dock,self.api_dock,self.ai_dock):
             for widget in dock.findChildren(__import__('PySide6.QtWidgets',fromlist=['QAbstractButton']).QAbstractButton):
                 if widget.objectName()=='qt_dockwidget_closebutton':
                     widget.setToolTip('Close' if english else '关闭')
@@ -384,7 +403,7 @@ class MainWindow(QMainWindow):
             menu_action.setText(menu_caption(original))
             for action in menu.actions():
                 dock_titles={d.toggleViewAction():d.windowTitle() for d in
-                             (self.project_dock,self.palette_dock,self.api_dock)}
+                             (self.project_dock,self.palette_dock,self.api_dock,self.ai_dock)}
                 if action in dock_titles:
                     action.setText(dock_titles[action])
                     continue
@@ -408,16 +427,20 @@ class MainWindow(QMainWindow):
 
     def restore_default_layout(self):
         """Recover from closed/detached panels without recreating their widgets."""
-        for dock in (self.project_dock,self.palette_dock,self.api_dock):
+        for dock in (self.project_dock,self.palette_dock,self.api_dock,self.ai_dock):
             dock.setFloating(False)
             dock.show()
         self.removeDockWidget(self.project_dock)
         self.removeDockWidget(self.palette_dock)
         self.removeDockWidget(self.api_dock)
+        self.removeDockWidget(self.ai_dock)
         self.addDockWidget(Qt.LeftDockWidgetArea,self.project_dock)
         self.addDockWidget(Qt.LeftDockWidgetArea,self.palette_dock)
         self.tabifyDockWidget(self.project_dock,self.palette_dock)
         self.addDockWidget(Qt.RightDockWidgetArea,self.api_dock)
+        self.addDockWidget(Qt.RightDockWidgetArea,self.ai_dock)
+        self.tabifyDockWidget(self.api_dock,self.ai_dock)
+        self.api_dock.raise_()
         self.palette_dock.raise_()
 
     def action(self,menu,title,shortcut,callback):
@@ -427,18 +450,22 @@ class MainWindow(QMainWindow):
 
     def populate_catalog(self,text):
         self.api_browser.clear();self.netprop_browser.clear();self.event_browser.clear()
-        for row in self.catalog.methods(text)[:350]:
+        from ..catalog_info import method_rows,prop_info
+        for row in method_rows(self.catalog,text):
             i=QTreeWidgetItem([row['owner']+'.'+row['name'],row['returns']]);from ..api_docs import method_tooltip
             i.setToolTip(0,method_tooltip(row));i.setData(0,Qt.UserRole,row);self.api_browser.addTopLevelItem(i)
         from ..netprop_catalog import list_classes,list_properties
-        class_names=list_classes(text) if text else list_classes()
-        if text:
+        qualifier, dot, suffix = text.partition('.')
+        qualified = next((cls for cls in list_classes() if dot and cls.casefold()==qualifier.casefold()),None)
+        class_names=[qualified] if qualified else list_classes(text)
+        if text and not qualified:
             class_names=sorted(set(class_names)|{c for c in list_classes() if list_properties(c,text)})
         for cls in class_names:
             root=QTreeWidgetItem([cls,translated_text('实体网络类')])
             self.netprop_browser.addTopLevelItem(root)
             paths={}
-            for row in list_properties(cls,text):
+            term = suffix if qualified else ('' if text.casefold() in cls.casefold() else text)
+            for row in list_properties(cls,term):
                 parent=root
                 parts=row['name'].split('.')
                 for n,part in enumerate(parts):
@@ -448,11 +475,12 @@ class MainWindow(QMainWindow):
                         paths[key]=node
                     if n==len(parts)-1:
                         node.setText(1,row['type'])
-                        node.setToolTip(0,f"{cls} / {row['name']}\n{translated_text('类型：')}{row['type']}\n{translated_text('偏移：')}{row['offset']}")
+                        node.setToolTip(0,prop_info(cls,row)['description'])
                         node.setData(0,Qt.UserRole,{'table':cls,'property':row['name'],**row})
                     parent=node
             if text:root.setExpanded(True)
-        for row in self.catalog.events(text)[:350]:
+        event_query=text[len('OnGameEvent_'):] if text.lower().startswith('ongameevent_') else text
+        for row in self.catalog.events(event_query):
             i=QTreeWidgetItem([row['name'],category_caption(row['category'])]);from ..api_docs import event_tooltip
             i.setToolTip(0,event_tooltip(row));i.setData(0,Qt.UserRole,row);self.event_browser.addTopLevelItem(i)
 
@@ -560,11 +588,12 @@ class MainWindow(QMainWindow):
                 if block.kind=='var':reconcile_variable_cache(block)
                 for children in block.branches.values():
                     for child in children:visit(child)
-            for section in doc.sections:
+            for section in doc.sections if doc else ():
                 for block in section.blocks:visit(block)
             self.current_doc=doc;self.canvas.load_document(doc);self.refresh_tree();self.palette.reload_external(self.project.library);self.update_preview()
         finally:
             self._loading=False
+        self.ai_panel.document_changed()
         from .localization import translated_text
         self.statusBar().showMessage(translated_text('当前文件 ')+doc.name if doc else translated_text('当前工程没有 .nut 文件，请新建脚本。'))
 
@@ -637,6 +666,18 @@ class MainWindow(QMainWindow):
         self.file_path=None;self.dirty=False;self.load_document(self.project.documents[0]);self.mark_dirty()
         QTimer.singleShot(0,lambda:self.canvas.focus_diagnostic(self.project.documents[0].sections[0].id))
 
+    def open_example(self):
+        from .examples import choose_example
+        project=choose_example(self)
+        if project is None or not self.check_unsaved():return
+        from ..models import uid
+        project.runtime_id=uid()
+        self.project=project
+        self.file_path=None
+        self.load_document(project.documents[0])
+        self.mark_dirty()
+        self.canvas.focus_diagnostic(self.current_doc.sections[0].id)
+
     def open_project(self):
         if not self.check_unsaved():return
         path,_=QFileDialog.getOpenFileName(self,'打开工程','','L4D2 可视化工程 (*.l4vp)')
@@ -672,9 +713,20 @@ class MainWindow(QMainWindow):
         path,_=QFileDialog.getSaveFileName(self,'保存工程',self.project.name+'.l4vp','L4D2 可视化工程 (*.l4vp)')
         if not path:return False
         if not path.lower().endswith('.l4vp'):path+='.l4vp'
-        self.file_path=path;return self.save()
+        old_path, old_id = self.file_path, self.project.runtime_id
+        if old_path and Path(old_path).resolve() != Path(path).resolve():
+            from ..models import uid
+            self.project.runtime_id = uid()
+        self.file_path = path
+        if not self.save():
+            self.file_path, self.project.runtime_id = old_path, old_id
+            return False
+        if old_id != self.project.runtime_id:
+            self.update_preview()
+        return True
 
     def check_unsaved(self):
+        if not self.ai_panel.confirm_leave():return False
         if not self.dirty:return True
         choice=QMessageBox.question(self,'未保存修改','保存当前工程？',QMessageBox.Save|QMessageBox.Discard|QMessageBox.Cancel)
         if choice==QMessageBox.Cancel:return False
@@ -906,7 +958,7 @@ class MainWindow(QMainWindow):
     def update_preview(self):
         if not self.current_doc:return
         generator=SquirrelGenerator()
-        code=generator.compile(self.project,self.current_doc)
+        code=generator.compile_runtime(self.project,self.current_doc)
         self.preview.setPlainText(code)
         self.issues.clear()
         from .localization import localized_issue, translated_text
@@ -927,7 +979,7 @@ class MainWindow(QMainWindow):
         filename=self.current_doc.name
         output,_=QFileDialog.getSaveFileName(self,'导出单个 VScript',filename,'VScript (*.nut)')
         if not output:return
-        generator=SquirrelGenerator();code=generator.compile(self.project,self.current_doc)
+        generator=SquirrelGenerator();code=generator.compile_runtime(self.project,self.current_doc)
         if generator.errors:
             QMessageBox.warning(self,'导出中止','代码生成存在错误：\n'+'\n'.join(generator.errors));return
         if not output.endswith('.nut'):output+='.nut'
@@ -945,7 +997,7 @@ class MainWindow(QMainWindow):
             problems=[] if self.ignore_static_checks else [i.text for i in self.validator.check(self.project,doc) if i.level=='错误']
             if problems:
                 errors.extend([doc.name+': '+msg for msg in problems]);continue
-            text=generator.compile(self.project,doc)
+            text=generator.compile_runtime(self.project,doc)
             if generator.errors:errors.extend([doc.name+': '+msg for msg in generator.errors])
             result[doc.name]=text
         if errors:
@@ -978,7 +1030,7 @@ class MainWindow(QMainWindow):
         for doc in self.project.documents:
             problems=[] if self.ignore_static_checks else [i.text for i in self.validator.check(self.project,doc) if i.level=='错误']
             if problems:errors.extend(doc.name+': '+problem for problem in problems);continue
-            generator=SquirrelGenerator();result[doc.name]=generator.compile(self.project,doc)
+            generator=SquirrelGenerator();result[doc.name]=generator.compile_runtime(self.project,doc)
             if generator.errors:errors.extend(doc.name+': '+err for err in generator.errors)
         if errors:
             QMessageBox.warning(self,'导出中止','代码生成存在错误：\n'+'\n'.join(errors[:12]));return
@@ -993,8 +1045,17 @@ class MainWindow(QMainWindow):
             self.mark_dirty()
 
     def catalog_about(self):
-        stats=self.catalog.stats()
-        QMessageBox.information(self,translated_text('资料库覆盖范围'),translated_text('游戏事件：')+str(stats['events'])+'\n'+translated_text('方法记录：')+str(stats['methods'])+'\nSendTable: '+str(stats['sendtables'])+'\nNetProp: '+str(stats['netprops'])+'\n\n'+translated_text('离线基础索引，非完整官方镜像。参见 DATA_SOURCES.md。'))
+        from ..catalog_info import method_rows
+        from ..netprop_catalog import load_netprops
+        from ..utility_blocks import UTILITY_BLOCKS
+        classes=load_netprops()
+        counts=[('Events','事件',len(self.catalog.events())),
+                ('Unique APIs','去重接口',sum(1 for _ in method_rows(self.catalog))),
+                ('Network classes','网络类',len(classes)),
+                ('Declared NetProps','声明的网络属性',sum(len(d['props']) for d in classes.values())),
+                ('Editor utilities','编辑器封装',len(UTILITY_BLOCKS))]
+        detail='\n'.join(f'{self._update_text(en,zh)} · {n}' for en,zh,n in counts)
+        QMessageBox.information(self,translated_text('资料库覆盖范围'),detail+'\n\n'+translated_text('离线基础索引，非完整官方镜像。参见 DATA_SOURCES.md。'))
 
     def _update_text(self, en, zh):
         return en if current_profile().language=='en' else zh
@@ -1167,5 +1228,6 @@ class MainWindow(QMainWindow):
                 self._discard_pending_update()
                 event.ignore()
                 return
+        self.ai_panel.shutdown()
         self.catalog.close()
         event.accept()

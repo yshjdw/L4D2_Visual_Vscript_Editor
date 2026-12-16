@@ -20,6 +20,9 @@ class PaletteBlock(QWidget):
         self.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Fixed)
         self.setToolTip(self._tooltip())
     def _tooltip(self):
+        if self.kind == 'long_string':
+            return ('Drag into a value or argument. Automatic wrapping preserves the text. Enter inserts a newline.'
+                    if current_profile().language=='en' else '拖入变量值或参数槽。自动折行不改变内容，按回车插入换行，无需加引号。')
         if self.kind == 'trace_line':
             if current_profile().language == 'en':
                 return ('Drag to the source-block workspace. Right-click the TraceLine block '
@@ -70,7 +73,7 @@ class PaletteBlock(QWidget):
         path=QPainterPath()
         # Expression outputs have oval/hexagonal connectors instead of the
         # top/bottom tabs used by independent statements.
-        expression = self.kind in ('expr','operator','math_call','rawin','utility') or (self.kind == 'method' and
+        expression = self.kind in ('long_string','expr','operator','math_call','rawin','utility') or (self.kind == 'method' and
             hasattr(self,'record') and str(self.record.get('returns','')).lower() not in ('void','none'))
         if expression:
             if hasattr(self,'record') and str(self.record.get('returns','')).lower()=='bool':
@@ -494,6 +497,10 @@ class BlockPalette(QWidget):
                         self.content_lay.addWidget(item)
                         self.entries.append((item,category,'math_call math:'+function+' '+('较大值 Maximum' if function=='max' else '较小值 Minimum')))
                     continue
+                if kind=='expr':
+                    text_block=PaletteBlock('long_string')
+                    self.content_lay.addWidget(text_block)
+                    self.entries.append((text_block,category,'long_string 长字符串 长string 多行文本 多行字符串 自动换行 Long string multiline'))
                 if kind=='boolean':
                     for literal in ('true','false'):
                         block=BooleanPaletteBlock(literal)
@@ -574,7 +581,8 @@ class BlockPalette(QWidget):
         if catalog is not None:
             from collections import defaultdict
             by_owner=defaultdict(list)
-            for record in catalog.methods():by_owner[record['owner']].append(record)
+            from ..catalog_info import method_rows
+            for record in method_rows(catalog):by_owner[record['owner']].append(record)
             group=QLabel(category_caption('官方方法 · 按类展开'));group.setProperty('original_category','官方方法 · 按类展开')
             group.setStyleSheet('color:#a8bbd5;font-weight:700;padding-top:12px;')
             self.content_lay.addWidget(group);self.entries.append((group,'官方方法',None))

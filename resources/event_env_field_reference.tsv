@@ -108,16 +108,13 @@ vote_started	param1	string	投票参数		inferred
 vote_started	votedata	string	「votedata」字段（原文未解释）		inferred
 vote_started	team	byte	发起投票的队伍		inferred
 vote_started	initiator	long	发起投票玩家的实体索引	entity id of the player who initiated the vote	documented
-vote_started	reliable	1	该事件是可靠消息	this event is reliable	documented
 vote_changed	yesVotes	byte	目前赞成票数		inferred
 vote_changed	noVotes	byte	目前反对票数		inferred
 vote_changed	potentialVotes	byte	可能参与投票的人数		inferred
 vote_passed	details	string	投票通过时附带的详细信息		inferred
 vote_passed	param1	string	投票附加参数		inferred
 vote_passed	team	byte	队伍编号		inferred
-vote_passed	reliable	1	该事件是可靠消息	this event is reliable	documented
 vote_failed	team	byte	队伍编号		inferred
-vote_failed	reliable	1	该事件是可靠消息	this event is reliable	documented
 vote_cast_yes	team	byte	队伍编号		inferred
 vote_cast_yes	entityid	long	投票玩家的实体索引	entity id of the voter	documented
 vote_cast_no	team	byte	队伍编号		inferred
@@ -232,7 +229,7 @@ player_left_checkpoint	area	long	导航区域编号		inferred
 player_shoved	userid	short	被推搡玩家的实体索引	player index who was shoved	documented
 player_shoved	attacker	short	推搡者的玩家实体索引	player index who attacked them	documented
 entity_shoved	entityid	short	被推搡实体的索引	the entity index of the one who was shoved	documented
-entity_shoved	attacker	short	推搡者的玩家实体索引	player index who attacked them	documented
+entity_shoved	attacker	short	推搡者的玩家标识，工作区示例按用户 ID 解析	player index who attacked them	documented
 player_jump_apex	userid	short	跳跃的玩家	player who jumped	documented
 player_blocked	userid	short	尝试移动玩家的实体索引	player index who was trying to move	documented
 player_blocked	blocker	short	阻挡者的玩家实体索引	player index who kept them from moving	documented

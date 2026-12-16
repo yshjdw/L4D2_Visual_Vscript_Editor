@@ -1,8 +1,11 @@
-L4D2 Visual VScript — PySide6 积木编辑器 v0.7
+L4D2 Visual VScript Editor 26.20
 =================================================
 
-双击 start_windows.bat
-或在项目根目录执行：
+Windows 用户请先安装 Python 3.10 或更高版本，并确认 py 启动器可用。
+解压整个文件夹后，双击 start_windows.bat。首次安装 PySide6 可能需要联网。
+从「文件 → 打开内置示例」开始，修改积木后另存为 .l4vp 工程。
+AI 助手为可选功能。使用外部模型前请确认发送范围及服务商费用。
+也可以在项目根目录用以下命令安装依赖并启动编辑器：
     py -3 -m pip install -r requirements.txt
     py -3 app.py
 
@@ -21,8 +24,5 @@ L4D2 Visual VScript — PySide6 积木编辑器 v0.7
 - 缩放：Ctrl+滚轮或画布顶部缩放按钮，抓取空白画布可平移。
 
 项目：独立 .l4vp 文件；.nut 为导出脚本。
-本地 API 数据库：286 个事件名、150 条方法记录、39 张 SendTable、100 条 NetProp 记录（不等于官方全集）。
-
-注意：GUI 和触屏未在当前构建环境实际运行，本机没有 PySide6 且不能联网安装。
-35 项非 GUI 回归测试通过；请在 Windows 上运行 tools\gui_smoke.py 验证实际窗口环境。
-完整说明：README.md、CHANGELOGS/CHANGELOG_v0.7.md。
+导出前查看静态检查结果。导出后仍需在游戏内测试。
+完整说明见 README.md 和 CHANGELOGS/CHANGELOG_v26.20.md。

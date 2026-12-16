@@ -1,0 +1,1 @@
+{"case":"think","arm":"after","model":"deepseek-flash","effort":"high","completed":true,"tool_errors":1,"static_pass":true,"game_pass":null,"initial_bytes":8225,"retrieved":["A pattern tests/test_mod_scenarios.py#R3"],"warnings":1,"requests":8,"tool_calls":12,"seconds":10.4,"input_tokens":29505,"output_tokens":2063,"cached_tokens":25728,"total_tokens":31568}

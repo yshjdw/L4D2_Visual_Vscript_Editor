@@ -32,7 +32,7 @@ def main():
         if any(i.level=='错误' for i in issues):
             failures+=1;continue
         generator=SquirrelGenerator()
-        content=generator.compile(project,document)
+        content=generator.compile_runtime(project,document)
         if generator.errors:
             failures+=1
             print('ERROR',name,generator.errors,file=sys.stderr)

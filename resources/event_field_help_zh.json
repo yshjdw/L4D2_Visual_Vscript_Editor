@@ -1824,7 +1824,7 @@
       "type": "short"
     },
     "attacker": {
-      "zh": "推搡者的玩家实体索引",
+      "zh": "推搡者的玩家标识，工作区示例按用户 ID 解析",
       "en": "player index who attacked them",
       "en_inferred": "",
       "source": "documented",

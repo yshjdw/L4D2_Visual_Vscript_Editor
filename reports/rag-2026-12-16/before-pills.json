@@ -1,0 +1,1 @@
+{"case":"pills","arm":"before","model":"deepseek-flash","effort":"high","completed":false,"tool_errors":13,"static_pass":false,"game_pass":null,"initial_bytes":7385,"retrieved":[],"warnings":0,"requests":16,"tool_calls":39,"seconds":21.7,"input_tokens":124835,"output_tokens":4423,"cached_tokens":114176,"total_tokens":129258}

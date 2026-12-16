@@ -1,0 +1,1 @@
+{"case":"shove","arm":"before","model":"deepseek-flash","effort":"high","completed":false,"tool_errors":1,"static_pass":false,"game_pass":null,"initial_bytes":7663,"retrieved":[],"warnings":0,"requests":16,"tool_calls":34,"seconds":37.1,"input_tokens":170391,"output_tokens":8154,"cached_tokens":160768,"total_tokens":178545}

@@ -442,7 +442,7 @@ REFINED_METHODS = {
  'Globals.StopAmbientSoundOn':'停止指定实体正在播放的环境音效',
  'Globals.StopSoundOn':'停止指定实体正在播放的声音',
  'Globals.FileToString':'读取文件内容并得到一段文字',
- 'Globals.StringToFile':'把一段文字写入文件',
+ 'Globals.StringToFile':'创建或覆盖文本文件（自动创建目录）',
  'Globals.HasConfigurableDifficultySetting':'当前模式允许玩家修改难度吗？',
  'Globals.HasPlayerControlledZombies':'当前模式允许玩家控制感染者吗？',
  'Globals.IsMissionFinalMap':'当前地图是战役最后一关吗？',

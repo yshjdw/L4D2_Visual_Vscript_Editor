@@ -8,6 +8,52 @@ import re
 
 PREFIX = '::L4VP_Utils.'
 FUNCTIONS = {
+    'ParseConfig': ((), r"""local values = {};
+if (typeof text != "string") return values;
+if (text.len() >= 3 && (text[0] & 255) == 239 && (text[1] & 255) == 187 && (text[2] & 255) == 191)
+    text = text.slice(3);
+foreach (line in split(text, "\n"))
+{
+    local entry = strip(line);
+    if (entry.len() == 0 || entry[0] == 35 || entry[0] == 59 || entry.find("//") == 0) continue;
+    local sep = entry.find("=");
+    if (sep == null || sep == 0) continue;
+    local key = strip(entry.slice(0, sep));
+    local val = strip(entry.slice(sep + 1));
+    foreach (marker in ["#", ";", "//"])
+    {
+        local pos = val.find(marker);
+        if (pos != null) val = strip(val.slice(0, pos));
+    }
+    if (!key.len() || !val.len() || val.len() > 24) continue;
+    local dot = false, digits = 0, whole = 0, ok = true;
+    foreach (i, c in val)
+    {
+        if (i == 0 && (c == 45 || c == 43)) continue;
+        if (c == 46 && !dot) { dot = true; continue; }
+        if (c < 48 || c > 57) { ok = false; break; }
+        digits++;
+        if (!dot) whole++;
+    }
+    if (!ok || !digits || whole > 9) continue;
+    values[key] <- dot ? val.tofloat() : val.tointeger(10);
+}
+return values;""", 'text'),
+    'ConfigNumber': ((), """if (typeof values != "table" || !values.rawin(key)) return fallback;
+local n = values[key];
+if (typeof n != "integer" && typeof n != "float") return fallback;
+if (typeof fallback == "bool") return (n == 0 || n == 1) ? (n == 1) : fallback;
+if (typeof fallback == "integer") return n == n.tointeger() ? n.tointeger() : fallback;
+return n.tofloat();""", 'values, key, fallback'),
+    'StringContains': ((), 'return typeof text == "string" && typeof needle == "string" && text.find(needle) != null;', 'text, needle'),
+    'ClaimWindow': ((), """if (typeof marks != "table" || key == null || duration <= 0) return false;
+if (marks.rawin(key) && marks[key] > now) return false;
+local expired = [];
+foreach (k, untilTime in marks)
+    if (untilTime <= now) expired.append(k);
+foreach (k in expired) delete marks[k];
+marks[key] <- now + duration;
+return true;""", 'marks, key, now, duration'),
     'TraceRay': ((), 'if (start == null || finish == null) return null;\nlocal tr = {start = start, end = finish, ignore = ignored, mask = mask};\nif (!TraceLine(tr)) return null;\nreturn tr;', 'start, finish, ignored, mask'),
     'TraceRead': ((), 'return tr != null && tr.rawin(key) ? tr[key] : fallback;', 'tr, key, fallback'),
     'TraceHit': (('TraceRead',), 'return ::L4VP_Utils.TraceRead(tr, "hit", false);', 'tr'),
@@ -41,7 +87,9 @@ FUNCTIONS = {
 
 
 def insert_named_helpers(source):
-    required = set(re.findall(r'::L4VP_Utils\.([A-Za-z_]+)\s*\(', source))
+    # Visual notes are whole-line comments and may mention arbitrary helper names.
+    code = re.sub(r'(?m)^[ \t]*//[^\n]*', '', source)
+    required = set(re.findall(r'::L4VP_Utils\.([A-Za-z_]+)\s*\(', code))
     unknown = required - FUNCTIONS.keys()
     if unknown:
         raise ValueError('Unknown L4VP helper(s): ' + ', '.join(sorted(unknown)))

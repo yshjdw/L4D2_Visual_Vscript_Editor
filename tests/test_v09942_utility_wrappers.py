@@ -96,7 +96,7 @@ class UtilityWrapperTests(unittest.TestCase):
         expressions=(ROOT/'l4visual/expressions.py').read_text(encoding='utf-8')
         self.assertIn("'string_call','utility'",expressions)
         self.assertIn('create_utility_args(operation)',dialogs)
-        self.assertIn("'utility':['operation','value','parameters']",canvas)
+        self.assertIn("'utility':['operation','value','parameters','output']",canvas)
         self.assertIn('change_utility_operation(block,value)',canvas)
         self.assertIn('self.utility_groups',palette)
         self.assertIn('self._search_expansion_snapshot',palette)

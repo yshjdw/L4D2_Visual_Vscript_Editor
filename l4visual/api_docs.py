@@ -1,6 +1,6 @@
 """Documented API display, with explicit distinction between source descriptions and signature-only metadata."""
 from .event_metadata import EVENT_FIELDS
-from .official_docs import official_functions, official_events
+from .official_docs import official_functions, official_events, payload_fields
 
 METHOD_EXPLANATIONS = {
  ('CBaseEntity','GetOrigin'): '获取实体的世界坐标，返回 Vector。',
@@ -37,6 +37,14 @@ def english_source_label(value):
 
 
 def method_tooltip(record):
+    from .catalog_info import method_info
+    record = method_info(record)
+    note = record.get('editor_note','')
+    record['parameters'] = ', '.join(p['name']+':'+p['type'] for p in record['parameters'])
+    return _method_tooltip(record) + ('\n'+note if note else '')
+
+
+def _method_tooltip(record):
     from .display_profile import current_profile, method_caption
     if current_profile().language == 'en':
         owner=record.get('owner','');name=record.get('name','')
@@ -84,6 +92,12 @@ def method_tooltip(record):
     return '\n'.join(parts)
 
 def event_tooltip(record):
+    from .catalog_notes import editor_note
+    note = editor_note(record['name'])
+    return _event_tooltip(record) + ('\n'+note if note else '')
+
+
+def _event_tooltip(record):
     from .display_profile import current_profile,event_caption,category_caption
     if current_profile().language == 'en':
         from .event_metadata import event_group
@@ -93,7 +107,7 @@ def event_tooltip(record):
         parts.append('Description: '+(doc.get('description') or 'No detailed description in the supplied event documentation.'))
         parts.append('env is a Squirrel Table containing event data.')
         if doc:
-            for field in doc.get('fields',[]):
+            for field in payload_fields(name):
                 parts.append('env.'+field['name']+' ('+field['type']+'): '+(field.get('description') or 'Not documented'))
         elif record.get('fields'):
             parts.append('Catalog fields: '+str(record['fields']))
@@ -113,11 +127,11 @@ def event_tooltip(record):
     parts.append('说明：'+explain if explain else '说明：当前参考没有完整文字说明；事件语义需要查阅来源，不做推测。')
     parts.append('env 是事件 Table。')
     if doc:
-        for field in doc['fields']:
+        for field in payload_fields(name):
             parts.append('env.'+field['name']+' ('+field['type']+'): '+(field['description'] or '文档未说明'))
     elif schema:parts.append('已核对字段：'+', '.join(schema))
     elif fields:parts.append('数据源字段：'+str(fields))
     else:parts.append('事件字段：当前离线资料未收录。')
     parts.append('来源：'+record.get('source','未记录'))
-    parts.append('事件文档：用户提供的 event.md（L4D2 事件条目转存）')
+    if doc:parts.append('事件文档：用户提供的 event.md（L4D2 事件条目转存）')
     return '\n'.join(parts)

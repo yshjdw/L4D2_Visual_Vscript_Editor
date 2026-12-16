@@ -1,0 +1,633 @@
+﻿api,kind,status,reason,emitted,returns,route,hint,evidence
+CBaseAnimating.FindBodygroupByName,method,ok,,"obj.FindBodygroupByName(""example"");",int,direct,,documented
+CBaseAnimating.GetAttachmentAngles,method,ok,,obj.GetAttachmentAngles(1);,QAngle,direct,,documented
+CBaseAnimating.GetAttachmentBone,method,ok,,obj.GetAttachmentBone(1);,int,direct,,documented
+CBaseAnimating.GetAttachmentOrigin,method,ok,,obj.GetAttachmentOrigin(1);,Vector,direct,,documented
+CBaseAnimating.GetBodygroup,method,ok,,obj.GetBodygroup(1);,int,direct,,documented
+CBaseAnimating.GetBodygroupName,method,ok,,obj.GetBodygroupName(1);,string,direct,,documented
+CBaseAnimating.GetBodygroupPartName,method,ok,,"obj.GetBodygroupPartName(1, 1);",string,direct,,documented
+CBaseAnimating.GetBoneAngles,method,ok,,obj.GetBoneAngles(1);,QAngle,direct,,documented
+CBaseAnimating.GetBoneOrigin,method,ok,,obj.GetBoneOrigin(1);,Vector,direct,,documented
+CBaseAnimating.GetModelScale,method,ok,,obj.GetModelScale();,float,direct,,documented
+CBaseAnimating.GetSequence,method,ok,,obj.GetSequence();,int,direct,,documented
+CBaseAnimating.GetSequenceActivityName,method,ok,,obj.GetSequenceActivityName(1);,string,direct,,documented
+CBaseAnimating.GetSequenceDuration,method,ok,,obj.GetSequenceDuration(1);,float,direct,,documented
+CBaseAnimating.GetSequenceName,method,ok,,obj.GetSequenceName(1);,string,direct,,documented
+CBaseAnimating.IsSequenceFinished,method,ok,,obj.IsSequenceFinished();,bool,direct,,documented
+CBaseAnimating.LookupActivity,method,ok,,"obj.LookupActivity(""example"");",int,direct,,documented
+CBaseAnimating.LookupAttachment,method,ok,,"obj.LookupAttachment(""example"");",int,direct,,documented
+CBaseAnimating.LookupBone,method,ok,,"obj.LookupBone(""example"");",int,direct,,documented
+CBaseAnimating.LookupSequence,method,ok,,"obj.LookupSequence(""example"");",int,direct,,documented
+CBaseAnimating.ResetSequence,method,ok,,obj.ResetSequence(1);,void,direct,,documented
+CBaseAnimating.SetBodygroup,method,ok,,"obj.SetBodygroup(1, 1);",void,direct,,documented
+CBaseAnimating.SetModelScale,method,ok,,"obj.SetModelScale(0.5, 0.5);",void,direct,,documented
+CBaseAnimating.SetPoseParameter,method,ok,,"obj.SetPoseParameter(1, 0.5);",float,direct,,documented
+CBaseAnimating.SetSequence,method,ok,,obj.SetSequence(1);,void,direct,,documented
+CBaseCombatCharacter.GetLastKnownArea,method,ok,,obj.GetLastKnownArea();,TerrorNavArea,direct,,documented
+CBaseEntity.ApplyAbsVelocityImpulse,method,ok,,obj.ApplyAbsVelocityImpulse(obj);,void,direct,,documented
+CBaseEntity.ApplyLocalAngularVelocityImpulse,method,ok,,obj.ApplyLocalAngularVelocityImpulse(obj);,void,direct,,documented
+CBaseEntity.ConnectOutput,method,ok,,"obj.ConnectOutput(""OnTrigger"", ""OnExample"");",void,guarded,Fixed project callback name in quotes. Verify entity scope,documented
+CBaseEntity.DisconnectOutput,method,ok,,"obj.DisconnectOutput(""OnTrigger"", ""OnExample"");",void,guarded,Fixed project callback name in quotes. Verify entity scope,documented
+CBaseEntity.FirstMoveChild,method,ok,,obj.FirstMoveChild();,handle,direct,,documented
+CBaseEntity.GetAngles,method,ok,,obj.GetAngles();,QAngle,direct,,documented
+CBaseEntity.GetBaseVelocity,method,ok,,obj.GetBaseVelocity();,Vector,direct,,documented
+CBaseEntity.GetCenter,method,ok,,obj.GetCenter();,Vector,direct,,documented
+CBaseEntity.GetClassname,method,ok,,obj.GetClassname();,string,direct,,documented
+CBaseEntity.GetContext,method,ok,,"obj.GetContext(""example"");",variable,direct,,documented
+CBaseEntity.GetEntityHandle,method,ok,,obj.GetEntityHandle();,unknown,direct,,documented
+CBaseEntity.GetEntityIndex,method,ok,,obj.GetEntityIndex();,int,direct,,documented
+CBaseEntity.GetForwardVector,method,ok,,obj.GetForwardVector();,Vector,direct,,documented
+CBaseEntity.GetHealth,method,ok,,obj.GetHealth();,int,direct,,documented
+CBaseEntity.GetLocalAngles,method,ok,,obj.GetLocalAngles();,QAngle,direct,,documented
+CBaseEntity.GetLocalAngularVelocity,method,ok,,obj.GetLocalAngularVelocity();,QAngle,direct,,documented
+CBaseEntity.GetLocalOrigin,method,ok,,obj.GetLocalOrigin();,Vector,direct,,documented
+CBaseEntity.GetLocalVelocity,method,ok,,obj.GetLocalVelocity();,Vector,direct,,documented
+CBaseEntity.GetMaxHealth,method,ok,,obj.GetMaxHealth();,int,direct,,documented
+CBaseEntity.GetModelName,method,ok,,obj.GetModelName();,string,direct,,documented
+CBaseEntity.GetMoveParent,method,ok,,obj.GetMoveParent();,handle,direct,,documented
+CBaseEntity.GetName,method,ok,,obj.GetName();,string,direct,,documented
+CBaseEntity.GetOrigin,method,ok,,obj.GetOrigin();,Vector,direct,,documented
+CBaseEntity.GetOwnerEntity,method,ok,,obj.GetOwnerEntity();,handle,direct,,documented
+CBaseEntity.GetPreTemplateName,method,ok,,obj.GetPreTemplateName();,string,direct,,documented
+CBaseEntity.GetRootMoveParent,method,ok,,obj.GetRootMoveParent();,handle,direct,,documented
+CBaseEntity.GetScriptId,method,ok,,obj.GetScriptId();,string,direct,,documented
+CBaseEntity.GetScriptScope,method,ok,,obj.GetScriptScope();,table,direct,,documented
+CBaseEntity.GetVelocity,method,ok,,obj.GetVelocity();,Vector,direct,,documented
+CBaseEntity.IsPlayer,method,ok,,obj.IsPlayer();,bool,direct,,documented
+CBaseEntity.IsValid,method,ok,,obj.IsValid();,bool,direct,,documented
+CBaseEntity.Kill,method,ok,,obj.Kill();,void,direct,,documented
+CBaseEntity.NextMovePeer,method,ok,,obj.NextMovePeer();,handle,direct,,documented
+CBaseEntity.OnEntText,method,ok,,obj.OnEntText();,string,direct,,documented
+CBaseEntity.OnPostSpawn,method,ok,,obj.OnPostSpawn();,void,direct,,documented
+CBaseEntity.OverrideFriction,method,ok,,"obj.OverrideFriction(0.5, 0.5);",void,direct,,documented
+CBaseEntity.Precache,method,ok,,obj.Precache();,void,direct,,documented
+CBaseEntity.PrecacheModel,method,ok,,"obj.PrecacheModel(""example"");",int,direct,,documented
+CBaseEntity.PrecacheScriptSound,method,ok,,"obj.PrecacheScriptSound(""example"");",void,direct,,documented
+CBaseEntity.SetAngles,method,ok,,obj.SetAngles(obj);,void,direct,,documented
+CBaseEntity.SetContext,method,ok,,"obj.SetContext(""example"", ""example"", 0.5);",void,direct,,documented
+CBaseEntity.SetContextNum,method,ok,,"obj.SetContextNum(""example"", 0.5, 0.5);",void,direct,,documented
+CBaseEntity.SetForwardVector,method,ok,,obj.SetForwardVector(obj);,void,direct,,documented
+CBaseEntity.SetFriction,method,ok,,obj.SetFriction(0.5);,void,direct,,documented
+CBaseEntity.SetGravity,method,ok,,obj.SetGravity(0.5);,void,direct,,documented
+CBaseEntity.SetHealth,method,ok,,obj.SetHealth(1);,void,direct,,documented
+CBaseEntity.SetLocalAngles,method,ok,,obj.SetLocalAngles(obj);,void,direct,,documented
+CBaseEntity.SetLocalOrigin,method,ok,,obj.SetLocalOrigin(obj);,void,direct,,documented
+CBaseEntity.SetMaxHealth,method,ok,,obj.SetMaxHealth(1);,void,direct,,documented
+CBaseEntity.SetModel,method,ok,,"obj.SetModel(""example"");",void,direct,,documented
+CBaseEntity.SetOrigin,method,ok,,obj.SetOrigin(obj);,void,direct,,documented
+CBaseEntity.SetVelocity,method,ok,,obj.SetVelocity(obj);,void,direct,,documented
+CBaseEntity.TakeDamage,method,ok,,"obj.TakeDamage(0.5, 1, obj);",void,direct,,documented
+CBaseEntity.TakeDamageEx,method,ok,,"obj.TakeDamageEx(obj, obj, obj, obj, obj, 0.5, 1);",void,direct,,documented
+CBaseEntity.ValidateScriptScope,method,ok,,obj.ValidateScriptScope();,bool,direct,,documented
+CBaseFlex.GetCurrentScene,method,ok,,obj.GetCurrentScene();,handle,direct,,documented
+CBaseFlex.GetSceneByIndex,method,ok,,obj.GetSceneByIndex(1);,handle,direct,,documented
+CBaseFlex.PlayScene,method,ok,,"obj.PlayScene(""example"", 0.5);",float,direct,,documented
+CBaseTrigger.Disable,method,ok,,obj.Disable();,void,direct,,documented
+CBaseTrigger.Enable,method,ok,,obj.Enable();,void,direct,,documented
+CBaseTrigger.IsTouching,method,ok,,obj.IsTouching(obj);,bool,direct,,documented
+CCallChainer.Call,method,ok,,"obj.Call(""example"", obj);",bool,direct,,documented
+CCallChainer.PostScriptExecute,method,ok,,obj.PostScriptExecute();,void,direct,,documented
+CDirector.AreAllSurvivorsInBattlefield,method,ok,,Director.AreAllSurvivorsInBattlefield();,bool,direct,,documented
+CDirector.AreAllSurvivorsInFinaleArea,method,ok,,Director.AreAllSurvivorsInFinaleArea();,bool,direct,,documented
+CDirector.AreTeamsFlipped,method,ok,,Director.AreTeamsFlipped();,bool,direct,,documented
+CDirector.ClearCachedBotQueries,method,ok,,Director.ClearCachedBotQueries();,void,direct,,documented
+CDirector.ForceNextStage,method,ok,,Director.ForceNextStage();,void,direct,,documented
+CDirector.GetAveragedSurvivorSpan,method,ok,,Director.GetAveragedSurvivorSpan();,float,direct,,documented
+CDirector.GetAveragedSurvivorSpeed,method,ok,,Director.GetAveragedSurvivorSpeed();,float,direct,,documented
+CDirector.GetClosestActivePipeBomb,method,ok,,Director.GetClosestActivePipeBomb(obj);,CBaseEntity,direct,,documented
+CDirector.GetClosestCharacterWhoIsIT,method,ok,,Director.GetClosestCharacterWhoIsIT(obj);,CBaseCombatCharacter,direct,,documented
+CDirector.GetClosestSurvivor,method,ok,,"Director.GetClosestSurvivor(obj, true, true);",CTerrorPlayer,direct,,documented
+CDirector.GetCommonInfectedCount,method,ok,,Director.GetCommonInfectedCount();,int,direct,,documented
+CDirector.GetFurthestSurvivorFlow,method,ok,,Director.GetFurthestSurvivorFlow();,float,direct,,documented
+CDirector.GetGameMode,method,ok,,Director.GetGameMode();,string,direct,,documented
+CDirector.GetGameModeBase,method,ok,,Director.GetGameModeBase();,string,direct,,documented
+CDirector.GetHighestFlowSurvivor,method,ok,,Director.GetHighestFlowSurvivor();,CTerrorPlayer,direct,,documented
+CDirector.GetHoldoutCooldownEndTime,method,ok,,Director.GetHoldoutCooldownEndTime();,float,direct,,documented
+CDirector.GetLowestFlowSurvivor,method,ok,,Director.GetLowestFlowSurvivor();,CTerrorPlayer,direct,,documented
+CDirector.GetMapName,method,ok,,Director.GetMapName();,string,direct,,documented
+CDirector.GetMapNumber,method,ok,,Director.GetMapNumber();,int,direct,,documented
+CDirector.GetMissionWipes,method,ok,,Director.GetMissionWipes();,int,direct,,documented
+CDirector.GetPendingMobCount,method,ok,,Director.GetPendingMobCount();,int,direct,,documented
+CDirector.GetRandomSurvivor,method,ok,,Director.GetRandomSurvivor();,CTerrorPlayer,direct,,documented
+CDirector.GetSurvivorSet,method,ok,,Director.GetSurvivorSet();,int,direct,,documented
+CDirector.GetTimeSinceSpecialZombieKilled,method,ok,,Director.GetTimeSinceSpecialZombieKilled(1);,float,direct,,documented
+CDirector.GetTotalElapsedMissionTime,method,ok,,Director.GetTotalElapsedMissionTime();,float,direct,,documented
+CDirector.HasAnySurvivorLeftSafeArea,method,ok,,Director.HasAnySurvivorLeftSafeArea();,bool,direct,,documented
+CDirector.IsAnySurvivorBypassingTank,method,ok,,Director.IsAnySurvivorBypassingTank();,bool,direct,,documented
+CDirector.IsAnySurvivorInCombat,method,ok,,Director.IsAnySurvivorInCombat();,bool,direct,,documented
+CDirector.IsAnySurvivorInExitCheckpoint,method,ok,,Director.IsAnySurvivorInExitCheckpoint();,bool,direct,,documented
+CDirector.IsAnySurvivorInStartArea,method,ok,,Director.IsAnySurvivorInStartArea();,bool,direct,,documented
+CDirector.IsFinale,method,ok,,Director.IsFinale();,bool,direct,,documented
+CDirector.IsFinaleEscapeInProgress,method,ok,,Director.IsFinaleEscapeInProgress();,bool,direct,,documented
+CDirector.IsFinaleVehicleReady,method,ok,,Director.IsFinaleVehicleReady();,bool,direct,,documented
+CDirector.IsFinaleWon,method,ok,,Director.IsFinaleWon();,bool,direct,,documented
+CDirector.IsFirstMapInScenario,method,ok,,Director.IsFirstMapInScenario();,bool,direct,,documented
+CDirector.IsL4D1Campaign,method,ok,,Director.IsL4D1Campaign();,bool,direct,,documented
+CDirector.IsLocationFoggedToSurvivors,method,ok,,Director.IsLocationFoggedToSurvivors(obj);,bool,direct,,documented
+CDirector.IsPlayingIntro,method,ok,,Director.IsPlayingIntro();,bool,direct,,documented
+CDirector.IsPlayingOnConsole,method,ok,,Director.IsPlayingOnConsole();,bool,direct,,documented
+CDirector.IsSessionStartMap,method,ok,,Director.IsSessionStartMap();,bool,direct,,documented
+CDirector.IsSinglePlayerGame,method,ok,,Director.IsSinglePlayerGame();,bool,direct,,documented
+CDirector.IsTankInPlay,method,ok,,Director.IsTankInPlay();,bool,direct,,documented
+CDirector.IsValid,method,ok,,Director.IsValid();,bool,direct,,documented
+CDirector.L4D1SurvivorGiveItem,method,ok,,Director.L4D1SurvivorGiveItem();,void,direct,,documented
+CDirector.PlayMegaMobWarningSounds,method,ok,,Director.PlayMegaMobWarningSounds();,void,direct,,documented
+CDirector.RegisterForbiddenTarget,method,ok,,Director.RegisterForbiddenTarget(obj);,void,direct,,documented
+CDirector.ResetMobTimer,method,ok,,Director.ResetMobTimer();,void,direct,,documented
+CDirector.ResetSpecialTimers,method,ok,,Director.ResetSpecialTimers();,void,direct,,documented
+CDirector.SetHoldoutCooldownEndTime,method,ok,,Director.SetHoldoutCooldownEndTime(0.5);,void,direct,,signature_only
+CDirector.UnregisterForbiddenTarget,method,ok,,Director.UnregisterForbiddenTarget(obj);,void,direct,,documented
+CDirector.WarpAllSurvivorsToBattlefield,method,ok,,Director.WarpAllSurvivorsToBattlefield();,void,direct,,documented
+CDirector.WarpAllSurvivorsToCheckpoint,method,ok,,Director.WarpAllSurvivorsToCheckpoint();,void,direct,,documented
+CDirector.WarpAllSurvivorsToFinale,method,ok,,Director.WarpAllSurvivorsToFinale();,void,direct,,documented
+CEntities.FindByClassname,method,ok,,"Entities.FindByClassname(obj, ""example"");",handle,direct,,documented
+CEntities.FindByClassnameNearest,method,ok,,"Entities.FindByClassnameNearest(""example"", obj, 0.5);",handle,direct,,documented
+CEntities.FindByClassnameWithin,method,ok,,"Entities.FindByClassnameWithin(obj, ""example"", obj, 0.5);",handle,direct,,documented
+CEntities.FindByModel,method,ok,,"Entities.FindByModel(obj, ""example"");",handle,direct,,documented
+CEntities.FindByName,method,ok,,"Entities.FindByName(obj, ""example"");",handle,direct,,documented
+CEntities.FindByNameNearest,method,ok,,"Entities.FindByNameNearest(""example"", obj, 0.5);",handle,direct,,documented
+CEntities.FindByNameWithin,method,ok,,"Entities.FindByNameWithin(obj, ""example"", obj, 0.5);",handle,direct,,documented
+CEntities.FindByTarget,method,ok,,"Entities.FindByTarget(obj, ""example"");",handle,direct,,documented
+CEntities.FindInSphere,method,ok,,"Entities.FindInSphere(obj, obj, 0.5);",handle,direct,,documented
+CEntities.First,method,ok,,Entities.First();,handle,direct,,documented
+CEntities.IsValid,method,ok,,Entities.IsValid();,bool,direct,,documented
+CEntities.Next,method,ok,,Entities.Next(obj);,handle,direct,,documented
+CEnvEntityMaker.SpawnEntity,method,ok,,obj.SpawnEntity();,void,direct,,documented
+CEnvEntityMaker.SpawnEntityAtEntityOrigin,method,ok,,obj.SpawnEntityAtEntityOrigin(obj);,void,direct,,documented
+CEnvEntityMaker.SpawnEntityAtLocation,method,ok,,"obj.SpawnEntityAtLocation(obj, obj);",void,direct,,documented
+CEnvEntityMaker.SpawnEntityAtNamedEntityOrigin,method,ok,,"obj.SpawnEntityAtNamedEntityOrigin(""example"");",void,direct,,documented
+CNavLadder.ConnectTo,method,ok,,obj.ConnectTo(obj);,void,direct,,documented
+CNavLadder.Disconnect,method,ok,,obj.Disconnect(obj);,void,direct,,documented
+CNavLadder.GetBottomArea,method,ok,,obj.GetBottomArea();,TerrorNavArea,direct,,documented
+CNavLadder.GetBottomOrigin,method,ok,,obj.GetBottomOrigin();,Vector,direct,,documented
+CNavLadder.GetDir,method,ok,,obj.GetDir();,int,direct,,documented
+CNavLadder.GetID,method,ok,,obj.GetID();,int,direct,,documented
+CNavLadder.GetLadderEntity,method,ok,,obj.GetLadderEntity();,CBaseEntity,direct,,documented
+CNavLadder.GetLength,method,ok,,obj.GetLength();,float,direct,,documented
+CNavLadder.GetPosAtHeight,method,ok,,obj.GetPosAtHeight(0.5);,Vector,direct,,documented
+CNavLadder.GetTopArea,method,ok,,obj.GetTopArea();,TerrorNavArea,direct,,documented
+CNavLadder.GetTopOrigin,method,ok,,obj.GetTopOrigin();,Vector,direct,,documented
+CNavLadder.GetWidth,method,ok,,obj.GetWidth();,float,direct,,documented
+CNavLadder.IsConnected,method,ok,,"obj.IsConnected(obj, 1);",bool,direct,,documented
+CNavLadder.IsInUse,method,ok,,obj.IsInUse(obj);,bool,direct,,documented
+CNavLadder.IsUsableByTeam,method,ok,,obj.IsUsableByTeam(1);,bool,direct,,documented
+CNavLadder.IsValid,method,ok,,obj.IsValid();,bool,direct,,documented
+CNavMesh.FindLadderAlongRay,method,ok,,"NavMesh.FindLadderAlongRay(obj, obj, obj);",CNavLadder,direct,,documented
+CNavMesh.FindNavAreaAlongRay,method,ok,,"NavMesh.FindNavAreaAlongRay(obj, obj, obj);",TerrorNavArea,direct,,documented
+CNavMesh.GetAllAreas,method,ok,,NavMesh.GetAllAreas(obj);,void,direct,,documented
+CNavMesh.GetAllLadders,method,ok,,NavMesh.GetAllLadders(obj);,void,direct,,documented
+CNavMesh.GetAreasWithAttributes,method,ok,,"NavMesh.GetAreasWithAttributes(1, obj);",void,direct,,documented
+CNavMesh.GetLadderByID,method,ok,,NavMesh.GetLadderByID(1);,CNavLadder,direct,,documented
+CNavMesh.GetLadderCount,method,ok,,NavMesh.GetLadderCount();,int,direct,,documented
+CNavMesh.GetNavArea,method,ok,,"NavMesh.GetNavArea(obj, 0.5);",TerrorNavArea,direct,,documented
+CNavMesh.GetNavAreaByID,method,ok,,NavMesh.GetNavAreaByID(1);,TerrorNavArea,direct,,documented
+CNavMesh.GetNavAreaCount,method,ok,,NavMesh.GetNavAreaCount();,int,direct,,documented
+CNavMesh.GetNavAreasFromBuildPath,method,ok,,"NavMesh.GetNavAreasFromBuildPath(obj, obj, obj, 0.5, 1, true, obj);",bool,direct,,documented
+CNavMesh.GetNavAreasInRadius,method,ok,,"NavMesh.GetNavAreasInRadius(obj, 0.5, obj);",void,direct,,documented
+CNavMesh.GetNavAreasOverlappingEntityExtent,method,ok,,"NavMesh.GetNavAreasOverlappingEntityExtent(obj, obj);",void,direct,,documented
+CNavMesh.GetNearestNavArea,method,ok,,"NavMesh.GetNearestNavArea(obj, 0.5, true, true);",TerrorNavArea,direct,,documented
+CNavMesh.GetObstructingEntities,method,ok,,NavMesh.GetObstructingEntities(obj);,void,direct,,documented
+CNavMesh.IsValid,method,ok,,NavMesh.IsValid();,bool,direct,,documented
+CNavMesh.NavAreaBuildPath,method,ok,,"NavMesh.NavAreaBuildPath(obj, obj, obj, 0.5, 1, true);",bool,direct,,documented
+CNavMesh.NavAreaTravelDistance,method,ok,,"NavMesh.NavAreaTravelDistance(obj, obj, 0.5);",float,direct,,documented
+CNavMesh.RegisterAvoidanceObstacle,method,ok,,NavMesh.RegisterAvoidanceObstacle(obj);,void,direct,,documented
+CNavMesh.UnblockRescueVehicleNav,method,ok,,NavMesh.UnblockRescueVehicleNav();,void,direct,,documented
+CNavMesh.UnregisterAvoidanceObstacle,method,ok,,NavMesh.UnregisterAvoidanceObstacle(obj);,void,direct,,documented
+CNetPropManager.GetPropArraySize,method,ok,,"NetProps.GetPropArraySize(obj, ""example"");",int,direct,,documented
+CNetPropManager.GetPropEntity,method,ok,,"NetProps.GetPropEntity(obj, ""example"");",CBaseEntity,direct,,documented
+CNetPropManager.GetPropEntityArray,method,ok,,"NetProps.GetPropEntityArray(obj, ""example"", 1);",CBaseEntity,direct,,documented
+CNetPropManager.GetPropFloat,method,ok,,"NetProps.GetPropFloat(obj, ""example"");",float,direct,,documented
+CNetPropManager.GetPropFloatArray,method,ok,,"NetProps.GetPropFloatArray(obj, ""example"", 1);",float,direct,,documented
+CNetPropManager.GetPropInt,method,ok,,"NetProps.GetPropInt(obj, ""example"");",int,direct,,documented
+CNetPropManager.GetPropIntArray,method,ok,,"NetProps.GetPropIntArray(obj, ""example"", 1);",int,direct,,documented
+CNetPropManager.GetPropString,method,ok,,"NetProps.GetPropString(obj, ""example"");",string,direct,,documented
+CNetPropManager.GetPropStringArray,method,ok,,"NetProps.GetPropStringArray(obj, ""example"", 1);",string,direct,,documented
+CNetPropManager.GetPropType,method,ok,,"NetProps.GetPropType(obj, ""example"");",string,direct,,documented
+CNetPropManager.GetPropVector,method,ok,,"NetProps.GetPropVector(obj, ""example"");",Vector,direct,,documented
+CNetPropManager.GetPropVectorArray,method,ok,,"NetProps.GetPropVectorArray(obj, ""example"", 1);",Vector,direct,,documented
+CNetPropManager.HasProp,method,ok,,"NetProps.HasProp(obj, ""example"");",bool,direct,,documented
+CNetPropManager.SetPropEntity,method,ok,,"NetProps.SetPropEntity(obj, ""example"", obj);",void,direct,,documented
+CNetPropManager.SetPropEntityArray,method,ok,,"NetProps.SetPropEntityArray(obj, ""example"", obj, 1);",void,direct,,documented
+CNetPropManager.SetPropFloat,method,ok,,"NetProps.SetPropFloat(obj, ""example"", 0.5);",void,direct,,documented
+CNetPropManager.SetPropFloatArray,method,ok,,"NetProps.SetPropFloatArray(obj, ""example"", 0.5, 1);",void,direct,,documented
+CNetPropManager.SetPropInt,method,ok,,"NetProps.SetPropInt(obj, ""example"", 1);",void,direct,,documented
+CNetPropManager.SetPropIntArray,method,ok,,"NetProps.SetPropIntArray(obj, ""example"", 1, 1);",void,direct,,documented
+CNetPropManager.SetPropString,method,ok,,"NetProps.SetPropString(obj, ""example"", ""example"");",void,direct,,documented
+CNetPropManager.SetPropStringArray,method,ok,,"NetProps.SetPropStringArray(obj, ""example"", ""example"", 1);",void,direct,,documented
+CNetPropManager.SetPropVector,method,ok,,"NetProps.SetPropVector(obj, ""example"", obj);",void,direct,,documented
+CNetPropManager.SetPropVectorArray,method,ok,,"NetProps.SetPropVectorArray(obj, ""example"", obj, 1);",void,direct,,documented
+CPointScriptTemplate.AddTemplate,method,ok,,"obj.AddTemplate(obj, obj);",void,direct,,documented
+CPointScriptTemplate.SetGroupSpawnTables,method,ok,,"obj.SetGroupSpawnTables(obj, obj);",void,direct,,documented
+CPointScriptUseTarget.CanShowBuildPanel,method,ok,,obj.CanShowBuildPanel(true);,void,direct,,documented
+CPointScriptUseTarget.GetUseModelName,method,ok,,obj.GetUseModelName();,string,direct,,documented
+CPointScriptUseTarget.OnUseFinished,method,ok,,obj.OnUseFinished();,void,direct,,documented
+CPointScriptUseTarget.OnUseStart,method,ok,,obj.OnUseStart();,bool,direct,,documented
+CPointScriptUseTarget.OnUseStop,method,ok,,obj.OnUseStop(0.5);,void,direct,,documented
+CPointScriptUseTarget.Precache,method,ok,,obj.Precache();,void,direct,,documented
+CPointScriptUseTarget.SetProgressBarCurrentProgress,method,ok,,obj.SetProgressBarCurrentProgress(0.5);,void,direct,,documented
+CPointScriptUseTarget.SetProgressBarFinishTime,method,ok,,obj.SetProgressBarFinishTime(0.5);,void,direct,,documented
+CPointScriptUseTarget.SetProgressBarText,method,ok,,"obj.SetProgressBarText(""example"");",void,direct,,documented
+CPointScriptUseTarget.StopUse,method,ok,,obj.StopUse();,void,direct,,documented
+CScriptEntityOutputs.AddOutput,method,ok,,"EntityOutputs.AddOutput(obj, ""OnTrigger"", ""door"", ""Open"", """", 0.0, 1);",void,guarded,"Fixed entity input only, e.g. Open, Close, Enable, Disable, Trigger. No scripts/commands",documented
+CScriptEntityOutputs.GetNumElements,method,ok,,"EntityOutputs.GetNumElements(obj, ""example"");",int,direct,,documented
+CScriptEntityOutputs.GetOutputTable,method,ok,,"EntityOutputs.GetOutputTable(obj, ""example"", obj, 1);",void,direct,,documented
+CScriptEntityOutputs.HasAction,method,ok,,"EntityOutputs.HasAction(obj, ""example"");",bool,direct,,documented
+CScriptEntityOutputs.HasOutput,method,ok,,"EntityOutputs.HasOutput(obj, ""example"");",bool,direct,,documented
+CScriptEntityOutputs.RemoveOutput,method,ok,,"EntityOutputs.RemoveOutput(obj, ""example"", ""example"", ""example"", ""example"");",void,direct,,documented
+CScriptResponseCriteria.GetTable,method,ok,,"ResponseCriteria.GetTable(obj, obj);",void,direct,,documented
+CScriptResponseCriteria.GetValue,method,ok,,"ResponseCriteria.GetValue(obj, ""example"");",string,direct,,documented
+CScriptResponseCriteria.HasCriterion,method,ok,,"ResponseCriteria.HasCriterion(obj, ""example"");",bool,direct,,documented
+CSimpleCallChainer.Call,method,ok,,obj.Call(obj);,bool,direct,,documented
+CSimpleCallChainer.PostScriptExecute,method,ok,,obj.PostScriptExecute();,void,direct,,documented
+CTerrorPlayer.DropItem,method,ok,,"obj.DropItem(""example"");",void,direct,,documented
+CTerrorPlayer.Extinguish,method,ok,,obj.Extinguish();,void,direct,,documented
+CTerrorPlayer.EyeAngles,method,ok,,obj.EyeAngles();,QAngle,direct,,documented
+CTerrorPlayer.EyePosition,method,ok,,obj.EyePosition();,Vector,direct,,documented
+CTerrorPlayer.GetActiveWeapon,method,ok,,obj.GetActiveWeapon();,handle,direct,,documented
+CTerrorPlayer.GetAliveDuration,method,ok,,obj.GetAliveDuration();,float,direct,,documented
+CTerrorPlayer.GetButtonMask,method,ok,,obj.GetButtonMask();,int,direct,,documented
+CTerrorPlayer.GetHealthBuffer,method,ok,,obj.GetHealthBuffer();,float,direct,,documented
+CTerrorPlayer.GetLastKnownArea,method,ok,,obj.GetLastKnownArea();,hscript,direct,,signature_only
+CTerrorPlayer.GetNetworkIDString,method,ok,,obj.GetNetworkIDString();,string,direct,,documented
+CTerrorPlayer.GetPlayerName,method,ok,,obj.GetPlayerName();,string,direct,,documented
+CTerrorPlayer.GetPlayerUserId,method,ok,,obj.GetPlayerUserId();,int,direct,,documented
+CTerrorPlayer.GetSenseFlags,method,ok,,obj.GetSenseFlags();,int,direct,,documented
+CTerrorPlayer.GetSpecialInfectedDominatingMe,method,ok,,obj.GetSpecialInfectedDominatingMe();,CTerrorPlayer,direct,,documented
+CTerrorPlayer.GetSurvivorSlot,method,ok,,obj.GetSurvivorSlot();,int,direct,,documented
+CTerrorPlayer.GetZombieType,method,ok,,obj.GetZombieType();,int,direct,,documented
+CTerrorPlayer.GiveAmmo,method,ok,,obj.GiveAmmo(1);,void,direct,,documented
+CTerrorPlayer.GiveItem,method,ok,,"obj.GiveItem(""example"");",void,direct,,documented
+CTerrorPlayer.GiveItemWithSkin,method,ok,,"obj.GiveItemWithSkin(""example"", 1);",void,direct,,documented
+CTerrorPlayer.GiveUpgrade,method,ok,,obj.GiveUpgrade(1);,void,direct,,documented
+CTerrorPlayer.HasEverBeenInjured,method,ok,,obj.HasEverBeenInjured(1);,bool,direct,,documented
+CTerrorPlayer.HitWithVomit,method,ok,,obj.HitWithVomit();,void,direct,,documented
+CTerrorPlayer.IsAdrenalineActive,method,ok,,obj.IsAdrenalineActive();,bool,direct,,documented
+CTerrorPlayer.IsDead,method,ok,,obj.IsDead();,bool,direct,,documented
+CTerrorPlayer.IsDominatedBySpecialInfected,method,ok,,obj.IsDominatedBySpecialInfected();,bool,direct,,documented
+CTerrorPlayer.IsDying,method,ok,,obj.IsDying();,bool,direct,,documented
+CTerrorPlayer.IsFiringWeapon,method,ok,,obj.IsFiringWeapon();,bool,direct,,documented
+CTerrorPlayer.IsGettingUp,method,ok,,obj.IsGettingUp();,bool,direct,,documented
+CTerrorPlayer.IsGhost,method,ok,,obj.IsGhost();,bool,direct,,documented
+CTerrorPlayer.IsHangingFromLedge,method,ok,,obj.IsHangingFromLedge();,bool,direct,,documented
+CTerrorPlayer.IsIT,method,ok,,obj.IsIT();,bool,direct,,documented
+CTerrorPlayer.IsImmobilized,method,ok,,obj.IsImmobilized();,bool,direct,,documented
+CTerrorPlayer.IsInCombat,method,ok,,obj.IsInCombat();,bool,direct,,documented
+CTerrorPlayer.IsIncapacitated,method,ok,,obj.IsIncapacitated();,bool,direct,,documented
+CTerrorPlayer.IsOnFire,method,ok,,obj.IsOnFire();,bool,direct,,documented
+CTerrorPlayer.IsOnThirdStrike,method,ok,,obj.IsOnThirdStrike();,bool,direct,,documented
+CTerrorPlayer.IsStaggering,method,ok,,obj.IsStaggering();,bool,direct,,documented
+CTerrorPlayer.IsSuppressingFallingDamage,method,ok,,obj.IsSuppressingFallingDamage();,bool,direct,,documented
+CTerrorPlayer.IsSurvivor,method,ok,,obj.IsSurvivor();,bool,direct,,documented
+CTerrorPlayer.RemoveUpgrade,method,ok,,obj.RemoveUpgrade(1);,void,direct,,documented
+CTerrorPlayer.ReviveByDefib,method,ok,,obj.ReviveByDefib();,void,direct,,documented
+CTerrorPlayer.ReviveFromIncap,method,ok,,obj.ReviveFromIncap();,void,direct,,documented
+CTerrorPlayer.SetFriction,method,ok,,obj.SetFriction(1);,void,direct,,documented
+CTerrorPlayer.SetGravity,method,ok,,obj.SetGravity(1);,void,direct,,documented
+CTerrorPlayer.SetHealthBuffer,method,ok,,obj.SetHealthBuffer(0.5);,void,direct,,documented
+CTerrorPlayer.SetReviveCount,method,ok,,obj.SetReviveCount(1);,void,direct,,documented
+CTerrorPlayer.SetSenseFlags,method,ok,,obj.SetSenseFlags(1);,void,direct,,documented
+CTerrorPlayer.SnapEyeAngles,method,ok,,obj.SnapEyeAngles(obj);,void,direct,,documented
+CTerrorPlayer.Stagger,method,ok,,obj.Stagger(obj);,void,direct,,documented
+CTerrorPlayer.SwitchToItem,method,ok,,"obj.SwitchToItem(""example"");",bool,direct,,documented
+CTerrorPlayer.TryGetPathableLocationWithin,method,ok,,obj.TryGetPathableLocationWithin(0.5);,Vector,direct,,documented
+CTerrorPlayer.UseAdrenaline,method,ok,,obj.UseAdrenaline(0.5);,void,direct,,documented
+CTerrorWeapon.Clip1,method,ok,,obj.Clip1();,int,direct,,documented
+CTerrorWeapon.Clip2,method,ok,,obj.Clip2();,int,direct,,documented
+CTerrorWeapon.GetDefaultClip1,method,ok,,obj.GetDefaultClip1();,int,direct,,documented
+CTerrorWeapon.GetDefaultClip2,method,ok,,obj.GetDefaultClip2();,int,direct,,documented
+CTerrorWeapon.GetMaxClip1,method,ok,,obj.GetMaxClip1();,int,direct,,documented
+CTerrorWeapon.GetMaxClip2,method,ok,,obj.GetMaxClip2();,int,direct,,documented
+CTerrorWeapon.GiveDefaultAmmo,method,ok,,obj.GiveDefaultAmmo();,void,direct,,documented
+CTerrorWeapon.Reload,method,ok,,obj.Reload();,bool,direct,,documented
+CTerrorWeapon.SetClip1,method,ok,,obj.SetClip1(1);,void,direct,,documented
+CTerrorWeapon.SetClip2,method,ok,,obj.SetClip2(1);,void,direct,,documented
+Convars.GetClientConvarValue,method,ok,,"Convars.GetClientConvarValue(""example"", 1);",string,direct,,documented
+Convars.GetFloat,method,ok,,"Convars.GetFloat(""example"");",float,direct,,documented
+Convars.GetStr,method,ok,,"Convars.GetStr(""example"");",string,direct,,documented
+Convars.SetValue,method,ok,,"Convars.SetValue(""example"", obj);",void,direct,,documented
+Decider.AddRule,method,ok,,obj.AddRule(obj);,bool,direct,,documented
+Decider.FindAllMatches,method,ok,,"obj.FindAllMatches(obj, 0.5);",handle,direct,,documented
+Decider.FindBestMatch,method,ok,,obj.FindBestMatch(obj);,handle,direct,,documented
+Decider.IsValid,method,ok,,obj.IsValid();,bool,direct,,documented
+Globals.AddThinkToEnt,call,ok,,"AddThinkToEnt(obj, ""OnExample"");",void,guarded,Fixed project callback name in quotes. Verify entity scope,documented
+Globals.DoEntFire,call,ok,,"DoEntFire(""door"", ""Open"", """", 0.0, null, null);",void,guarded,"Fixed entity input only, e.g. Open, Close, Enable, Disable, Trigger. No scripts/commands",documented
+Globals.EntFire,call,ok,,"EntFire(""door"", ""Open"", """", 0.0, null);",void,guarded,"Fixed entity input only, e.g. Open, Close, Enable, Disable, Trigger. No scripts/commands",documented
+Globals.GetPlayerFromUserID,call,ok,,GetPlayerFromUserID(1);,handle,direct,,documented
+Globals.IncludeScript,call,rejected,"请改用结构化工具 include_script(document_id,target_id)",,bool,structured,"include_script(document_id,target_id)",documented
+Globals.Msg,call,ok,,"Msg(""example"");",void,direct,,documented
+Global.QAngle,call,ok,,"QAngle(0.5, 0.5, 0.5);",QAngle,direct,,signature_only
+Globals.SpawnEntityFromTable,call,ok,,"SpawnEntityFromTable(""info_target"", kv);",handle,direct,,documented
+Globals.Time,call,ok,,Time();,float,direct,,documented
+Global.Vector,call,ok,,"Vector(0.5, 0.5, 0.5);",Vector,direct,,signature_only
+Globals.__CollectGameEventCallbacks,call,rejected,请改用结构化工具 events + event (automatic registration),,void,structured,events + event (automatic registration),documented
+Globals.getroottable,call,ok,,getroottable();,table,direct,,documented
+Globals.printl,call,ok,,"printl(""example"");",void,direct,,documented
+Globals.AddToScriptHelp,call,ok,,AddToScriptHelp(kv);,void,direct,,documented
+Globals.Assert,call,ok,,"Assert(true, ""example"");",void,direct,,documented
+Globals.BeginScriptDebug,call,ok,,BeginScriptDebug();,void,direct,,signature_only
+Globals.CheckForSpecialStage,call,ok,,"CheckForSpecialStage(obj, obj, obj);",void,direct,,documented
+Globals.ClearGameEventCallbacks,call,rejected,ClearGameEventCallbacks 不支持直接调用 · 影响全局回调 / global callback dispatch or reset,,void,restricted,影响全局回调 / global callback dispatch or reset,documented
+Globals.ClearSavedTables,call,ok,,ClearSavedTables();,void,direct,,documented
+Globals.ClientPrint,call,ok,,"ClientPrint(obj, 1, ""example"");",void,direct,,documented
+Globals.CommandABot,call,ok,,CommandABot(kv);,bool,direct,,documented
+Globals.ConnectOutputs,call,ok,,ConnectOutputs(obj);,void,direct,,documented
+Globals.DebugDrawBox,call,ok,,"DebugDrawBox(obj, obj, obj, 1, 1, 1, 1, 0.5);",void,direct,,documented
+Globals.DebugDrawBoxAngles,call,ok,,"DebugDrawBoxAngles(obj, obj, obj, obj, obj, 1, 0.5);",void,direct,,documented
+Globals.DebugDrawBoxDirection,call,ok,,"DebugDrawBoxDirection(obj, obj, obj, obj, obj, 0.5, 0.5);",void,direct,,documented
+Globals.DebugDrawCircle,call,ok,,"DebugDrawCircle(obj, obj, 0.5, 0.5, true, 0.5);",void,direct,,documented
+Globals.DebugDrawClear,call,ok,,DebugDrawClear();,void,direct,,documented
+Globals.DebugDrawLine,call,ok,,"DebugDrawLine(obj, obj, 1, 1, 1, true, 0.5);",void,direct,,documented
+Globals.DebugDrawLine_vCol,call,ok,,"DebugDrawLine_vCol(obj, obj, obj, true, 0.5);",void,direct,,documented
+Globals.DebugDrawScreenTextLine,call,ok,,"DebugDrawScreenTextLine(0.5, 0.5, 1, ""example"", 1, 1, 1, 1, 0.5);",void,direct,,documented
+Globals.DebugDrawText,call,ok,,"DebugDrawText(obj, ""example"", true, 0.5);",void,direct,,documented
+Globals.DoIncludeScript,call,rejected,"请改用结构化工具 include_script(document_id,target_id)",,bool,structured,"include_script(document_id,target_id)",documented
+Globals.DoUniqueString,call,ok,,DoUniqueString(obj);,string,direct,,documented
+Globals.Document,call,ok,,"Document(obj, obj, ""example"");",void,direct,,signature_only
+Globals.DropFire,call,ok,,DropFire(obj);,void,direct,,documented
+Globals.DropSpit,call,ok,,DropSpit(obj);,void,direct,,documented
+Globals.DumpObject,call,ok,,DumpObject(obj);,void,direct,,documented
+Globals.EmitAmbientSoundOn,call,ok,,"EmitAmbientSoundOn(""example"", 0.5, 1, 1, obj);",void,direct,,documented
+Globals.EmitSoundOn,call,ok,,"EmitSoundOn(""example"", obj);",void,direct,,documented
+Globals.EmitSoundOnClient,call,ok,,"EmitSoundOnClient(""example"", obj);",void,direct,,documented
+Globals.EndScriptDebug,call,ok,,EndScriptDebug();,void,direct,,signature_only
+Globals.Ent,call,ok,,Ent(obj);,handle,direct,,documented
+Globals.EntIndexToHScript,call,ok,,EntIndexToHScript(1);,CBaseEntity,direct,,documented
+Globals.FileToString,call,ok,,"FileToString(""demo/config.txt"");",string,guarded,"Fixed EMS path .txt/.cfg/.ini, e.g. mod/config.txt",documented
+Globals.FindRescueAreaTrigger,call,ok,,FindRescueAreaTrigger();,CBaseTrigger,direct,,documented
+Globals.FireGameEvent,call,ok,,"FireGameEvent(""example"", kv);",string,direct,,documented
+Globals.FireScriptEvent,call,ok,,"FireScriptEvent(obj, obj);",void,direct,,documented
+Globals.ForceScavengeStart,call,ok,,ForceScavengeStart();,void,direct,,documented
+Globals.ForceSurvivalStart,call,ok,,ForceSurvivalStart();,void,direct,,documented
+Globals.ForceVersusStart,call,ok,,ForceVersusStart();,void,direct,,documented
+Globals.GetAverageSurvivorFlowDistance,call,ok,,GetAverageSurvivorFlowDistance();,float,direct,,documented
+Globals.GetCharacterDisplayName,call,ok,,GetCharacterDisplayName(obj);,string,direct,,documented
+Globals.GetCurrentFlowDistanceForPlayer,call,ok,,GetCurrentFlowDistanceForPlayer(obj);,float,direct,,documented
+Globals.GetCurrentFlowPercentForPlayer,call,ok,,GetCurrentFlowPercentForPlayer(obj);,float,direct,,documented
+Globals.GetDifficulty,call,ok,,GetDifficulty();,int,direct,,documented
+Globals.GetDifficultyString,call,ok,,GetDifficultyString();,string,direct,,documented
+Globals.GetFlowDistanceForPosition,call,ok,,GetFlowDistanceForPosition(obj);,float,direct,,documented
+Globals.GetFlowPercentForPosition,call,ok,,"GetFlowPercentForPosition(obj, true);",float,direct,,documented
+Globals.GetFrameCount,call,ok,,GetFrameCount();,void,direct,,documented
+Globals.GetFriction,call,ok,,GetFriction(obj);,float,direct,,documented
+Globals.GetInfectedStats,call,ok,,GetInfectedStats(kv);,void,direct,,documented
+Globals.GetInvTable,call,ok,,"GetInvTable(obj, kv);",void,direct,,documented
+Globals.GetListenServerHost,call,ok,,GetListenServerHost();,handle,direct,,documented
+Globals.GetMaxFlowDistance,call,ok,,GetMaxFlowDistance();,float,direct,,documented
+Globals.GetModelIndex,call,ok,,"GetModelIndex(""example"");",int,direct,,documented
+Globals.GetPhysAngularVelocity,call,ok,,GetPhysAngularVelocity(obj);,Vector,direct,,documented
+Globals.GetPhysVelocity,call,ok,,GetPhysVelocity(obj);,Vector,direct,,documented
+Globals.GetPlayerFromCharacter,call,ok,,GetPlayerFromCharacter(1);,handle,direct,,documented
+Globals.GetScavengeItemsGoal,call,ok,,GetScavengeItemsGoal();,int,direct,,documented
+Globals.GetScavengeItemsRemaining,call,ok,,GetScavengeItemsRemaining();,int,direct,,documented
+Globals.GetSoundDuration,call,ok,,"GetSoundDuration(""example"", ""example"");",float,direct,,documented
+Globals.HUDManageTimers,call,ok,,"HUDManageTimers(1, 1, 0.5);",void,direct,,documented
+Globals.HUDPlace,call,ok,,"HUDPlace(1, 0.5, 0.5, 0.5, 0.5);",void,direct,,documented
+Globals.HUDReadTimer,call,ok,,HUDReadTimer(1);,float,direct,,documented
+Globals.HUDSetLayout,call,ok,,HUDSetLayout(kv);,void,direct,,documented
+Globals.HasConfigurableDifficultySetting,call,ok,,HasConfigurableDifficultySetting();,bool,direct,,documented
+Globals.HasPlayerControlledZombies,call,ok,,HasPlayerControlledZombies();,bool,direct,,documented
+Globals.IsDedicatedServer,call,ok,,IsDedicatedServer();,bool,direct,,documented
+Globals.IsMissionFinalMap,call,ok,,IsMissionFinalMap();,bool,direct,,documented
+Globals.IsModelPrecached,call,ok,,"IsModelPrecached(""example"");",bool,direct,,documented
+Globals.IsPlayerABot,call,ok,,IsPlayerABot(obj);,bool,direct,,documented
+Globals.IsSoundPrecached,call,ok,,"IsSoundPrecached(""example"");",bool,direct,,documented
+Globals.IsWeakref,call,ok,,"IsWeakref(obj, obj);",bool,direct,,documented
+Globals.LocalTime,call,ok,,LocalTime(obj);,void,direct,,documented
+Globals.PickupObject,call,ok,,"PickupObject(obj, obj);",void,direct,,documented
+Globals.PlayerInstanceFromIndex,call,ok,,PlayerInstanceFromIndex(1);,CTerrorPlayer,direct,,documented
+Globals.PrecacheEntityFromTable,call,ok,,PrecacheEntityFromTable(kv);,bool,direct,,documented
+Globals.PrecacheModel,call,ok,,"PrecacheModel(""example"");",int,direct,,documented
+Globals.PrecacheSound,call,ok,,"PrecacheSound(""example"");",void,direct,,documented
+Globals.PrintTable,call,ok,,PrintTable(obj);,void,direct,,documented
+Globals.QueueSpeak,call,ok,,"QueueSpeak(obj, ""example"", 0.5, ""example"");",void,direct,,documented
+Globals.RandomFloat,call,ok,,"RandomFloat(0.5, 0.5);",float,direct,,documented
+Globals.RandomInt,call,ok,,"RandomInt(1, 1);",int,direct,,documented
+Globals.ReapplyInfectedFlags,call,ok,,"ReapplyInfectedFlags(1, obj);",unknown,direct,,documented
+Globals.RegisterFunctionDocumentation,call,ok,,"RegisterFunctionDocumentation(obj, ""example"", ""example"", ""example"");",void,direct,,signature_only
+Globals.RegisterScriptGameEventListener,call,ok,,"RegisterScriptGameEventListener(""round_start"");",void,guarded,Fixed catalog event name. Prefer events + event,documented
+Globals.ReloadMOTD,call,ok,,ReloadMOTD();,void,direct,,documented
+Globals.RestoreTable,call,ok,,"RestoreTable(""example"", obj);",void,direct,,documented
+Globals.RetrieveNativeSignature,call,ok,,"RetrieveNativeSignature(""example"");",unknown,direct,,signature_only
+Globals.RotateOrientation,call,ok,,"RotateOrientation(obj, obj);",QAngle,direct,,documented
+Globals.RotatePosition,call,ok,,"RotatePosition(obj, obj, obj);",Vector,direct,,documented
+Globals.RushVictim,call,ok,,"RushVictim(obj, 0.5);",void,direct,,documented
+Globals.SaveTable,call,ok,,"SaveTable(""example"", obj);",void,direct,,documented
+Globals.Say,call,ok,,"Say(obj, ""example"", true);",void,direct,,documented
+Globals.ScreenFade,call,ok,,"ScreenFade(obj, 1, 1, 1, 1, 0.5, 0.5, 1);",void,direct,,documented
+Globals.ScreenShake,call,ok,,"ScreenShake(obj, 0.5, 0.5, 0.5, 0.5, 1, true);",void,direct,,documented
+Globals.ScriptDebugAddTextFilter,call,ok,,ScriptDebugAddTextFilter();,void,direct,,signature_only
+Globals.ScriptDebugAddTrace,call,ok,,ScriptDebugAddTrace();,void,direct,,signature_only
+Globals.ScriptDebugAddWatch,call,ok,,ScriptDebugAddWatch();,void,direct,,signature_only
+Globals.ScriptDebugAddWatchPattern,call,ok,,ScriptDebugAddWatchPattern();,void,direct,,signature_only
+Globals.ScriptDebugAddWatches,call,ok,,ScriptDebugAddWatches();,void,direct,,signature_only
+Globals.ScriptDebugClearTraces,call,ok,,ScriptDebugClearTraces();,void,direct,,signature_only
+Globals.ScriptDebugClearWatches,call,ok,,ScriptDebugClearWatches();,void,direct,,signature_only
+Globals.ScriptDebugDefaultWatchColor,call,ok,,ScriptDebugDefaultWatchColor();,void,direct,,signature_only
+Globals.ScriptDebugDraw,call,ok,,ScriptDebugDraw();,void,direct,,signature_only
+Globals.ScriptDebugDrawWatches,call,ok,,ScriptDebugDrawWatches();,void,direct,,signature_only
+Globals.ScriptDebugDumpKeys,call,ok,,ScriptDebugDumpKeys();,void,direct,,signature_only
+Globals.ScriptDebugHook,call,rejected,ScriptDebugHook 不支持直接调用 · 虚拟机控制或全局环境替换 / VM control or environment replacement,,void,restricted,虚拟机控制或全局环境替换 / VM control or environment replacement,signature_only
+Globals.ScriptDebugIterateKeys,call,ok,,ScriptDebugIterateKeys();,void,direct,,signature_only
+Globals.ScriptDebugIterateKeysRecursive,call,ok,,ScriptDebugIterateKeysRecursive();,void,direct,,signature_only
+Globals.ScriptDebugRemoveTextFilter,call,ok,,ScriptDebugRemoveTextFilter();,void,direct,,signature_only
+Globals.ScriptDebugRemoveTrace,call,ok,,ScriptDebugRemoveTrace();,void,direct,,signature_only
+Globals.ScriptDebugRemoveWatch,call,ok,,ScriptDebugRemoveWatch();,void,direct,,signature_only
+Globals.ScriptDebugRemoveWatchPattern,call,ok,,ScriptDebugRemoveWatchPattern();,void,direct,,signature_only
+Globals.ScriptDebugRemoveWatches,call,ok,,ScriptDebugRemoveWatches();,void,direct,,signature_only
+Globals.ScriptDebugText,call,ok,,ScriptDebugText();,void,direct,,signature_only
+Globals.ScriptDebugTextDraw,call,ok,,ScriptDebugTextDraw();,void,direct,,signature_only
+Globals.ScriptDebugTextPrint,call,ok,,ScriptDebugTextPrint();,void,direct,,signature_only
+Globals.ScriptDebugTextTrace,call,ok,,ScriptDebugTextTrace();,void,direct,,signature_only
+Globals.ScriptDebugTraceAll,call,ok,,ScriptDebugTraceAll();,void,direct,,signature_only
+Globals.ScriptDebugWatches,call,ok,,ScriptDebugWatches();,void,direct,,signature_only
+Globals.ScriptedMode_AddSlowPoll,call,ok,,ScriptedMode_AddSlowPoll(OnExample);,void,guarded,"Pass a visible zero-argument project function by identifier, not quoted text",documented
+Globals.ScriptedMode_AddUpdate,call,ok,,ScriptedMode_AddUpdate(OnExample);,void,guarded,"Pass a visible zero-argument project function by identifier, not quoted text",documented
+Globals.ScriptedMode_CallNextUpdate,call,ok,,ScriptedMode_CallNextUpdate(OnExample);,void,guarded,"Pass a visible zero-argument project function by identifier, not quoted text",documented
+Globals.ScriptedMode_RemoveSlowPoll,call,ok,,ScriptedMode_RemoveSlowPoll(OnExample);,void,guarded,"Pass a visible zero-argument project function by identifier, not quoted text",documented
+Globals.ScriptedMode_RemoveUpdate,call,ok,,ScriptedMode_RemoveUpdate(OnExample);,void,guarded,"Pass a visible zero-argument project function by identifier, not quoted text",documented
+Globals.SendToConsole,call,rejected,SendToConsole 不支持直接调用 · 动态执行或控制台命令 / dynamic execution or console commands,,void,restricted,动态执行或控制台命令 / dynamic execution or console commands,documented
+Globals.SendToServerConsole,call,rejected,SendToServerConsole 不支持直接调用 · 动态执行或控制台命令 / dynamic execution or console commands,,void,restricted,动态执行或控制台命令 / dynamic execution or console commands,documented
+Globals.SetFakeClientConVarValue,call,ok,,"SetFakeClientConVarValue(obj, ""example"", ""example"");",void,direct,,documented
+Globals.SetScavengeItemsGoal,call,ok,,SetScavengeItemsGoal(1);,void,direct,,documented
+Globals.SetScavengeItemsRemaining,call,ok,,SetScavengeItemsRemaining(1);,void,direct,,documented
+Globals.ShowMessage,call,ok,,"ShowMessage(""example"");",void,direct,,documented
+Globals.SpawnEntityGroupFromTable,call,ok,,SpawnEntityGroupFromTable(kv);,bool,direct,,documented
+Globals.StageInfo_Execute,call,ok,,"StageInfo_Execute(obj, obj);",void,direct,,documented
+Globals.StartAssault,call,ok,,StartAssault();,void,direct,,documented
+Globals.StopAmbientSoundOn,call,ok,,"StopAmbientSoundOn(""example"", obj);",void,direct,,documented
+Globals.StopSoundOn,call,ok,,"StopSoundOn(""example"", obj);",void,direct,,documented
+Globals.StringToFile,call,ok,,"StringToFile(""demo/config.txt"", ""config"");",void,guarded,"Fixed EMS path .txt/.cfg/.ini, e.g. mod/config.txt. Writes require a subfolder and replace the file at game runtime",documented
+Globals.TraceLine,call,ok,,TraceLine(kv);,bool,direct,,documented
+Globals.UniqueString,call,ok,,"UniqueString(""example"");",string,direct,,documented
+Globals.VSquirrel_OnCreateScope,call,ok,,"VSquirrel_OnCreateScope(obj, kv);",table,direct,,documented
+Globals.VSquirrel_OnReleaseScope,call,ok,,VSquirrel_OnReleaseScope(kv);,void,direct,,documented
+Globals.ZSpawn,call,ok,,ZSpawn(kv);,bool,direct,,documented
+Globals.__CollectEventCallbacks,call,rejected,__CollectEventCallbacks 不支持直接调用 · 影响全局回调 / global callback dispatch or reset,,void,restricted,影响全局回调 / global callback dispatch or reset,documented
+Globals.__DumpScope,call,ok,,"__DumpScope(1, kv);",void,direct,,documented
+Globals.__ReplaceClosures,call,rejected,__ReplaceClosures 不支持直接调用 · 虚拟机控制或全局环境替换 / VM control or environment replacement,,void,restricted,虚拟机控制或全局环境替换 / VM control or environment replacement,signature_only
+Globals.__RunEventCallbacks,call,rejected,__RunEventCallbacks 不支持直接调用 · 影响全局回调 / global callback dispatch or reset,,void,restricted,影响全局回调 / global callback dispatch or reset,documented
+Globals.array,call,ok,,"array(1, obj);",unknown,direct,,documented
+Globals.assert,call,ok,,assert(true);,unknown,direct,,documented
+Globals.callee,call,rejected,callee 不支持直接调用 · 虚拟机控制或全局环境替换 / VM control or environment replacement,,function,restricted,虚拟机控制或全局环境替换 / VM control or environment replacement,documented
+Globals.collectgarbage,call,ok,,collectgarbage();,int,direct,,documented
+Globals.compilestring,call,rejected,compilestring 不支持直接调用 · 动态执行或控制台命令 / dynamic execution or console commands,,function,restricted,动态执行或控制台命令 / dynamic execution or console commands,documented
+Globals.developer,call,ok,,developer();,int,direct,,documented
+Globals.enabledebuginfo,call,ok,,enabledebuginfo(obj);,void,direct,,documented
+Globals.error,call,ok,,"error(""example"");",void,direct,,documented
+Globals.getconsttable,call,ok,,getconsttable();,table,direct,,documented
+Globals.getstackinfos,call,ok,,getstackinfos(1);,table,direct,,documented
+Globals.newthread,call,rejected,newthread 不支持直接调用 · 虚拟机控制或全局环境替换 / VM control or environment replacement,,coroutine,restricted,虚拟机控制或全局环境替换 / VM control or environment replacement,documented
+Globals.print,call,ok,,"print(""example"");",void,direct,,documented
+Globals.realPrint,call,ok,,"realPrint(""example"");",void,direct,,documented
+Globals.resurrectunreachable,call,rejected,resurrectunreachable 不支持直接调用 · 虚拟机控制或全局环境替换 / VM control or environment replacement,,array,restricted,虚拟机控制或全局环境替换 / VM control or environment replacement,documented
+Globals.rrDebugPrint,call,ok,,"rrDebugPrint(""example"");",void,direct,,documented
+Globals.rrPrintTable,call,ok,,"rrPrintTable(obj, obj);",void,direct,,documented
+Globals.rr_AddDecisionRule,call,ok,,rr_AddDecisionRule(obj);,bool,direct,,documented
+Globals.rr_ApplyContext,call,ok,,"rr_ApplyContext(obj, obj, obj, obj, obj);",unknown,direct,,signature_only
+Globals.rr_CharacterSpeak,call,ok,,"rr_CharacterSpeak(obj, obj);",unknown,direct,,signature_only
+Globals.rr_CommitAIResponse,call,ok,,"rr_CommitAIResponse(obj, kv);",bool,direct,,documented
+Globals.rr_EmitSound,call,ok,,"rr_EmitSound(obj, obj, obj, obj, obj, obj);",unknown,direct,,signature_only
+Globals.rr_GetResponseTargets,call,ok,,rr_GetResponseTargets();,table,direct,,documented
+Globals.rr_PlaySoundFile,call,ok,,"rr_PlaySoundFile(obj, obj, obj, obj, obj, obj, obj);",unknown,direct,,signature_only
+Globals.rr_ProcessCriterion,call,ok,,rr_ProcessCriterion(obj);,unknown,direct,,signature_only
+Globals.rr_ProcessResponse,call,ok,,rr_ProcessResponse(obj);,unknown,direct,,signature_only
+Globals.rr_ProcessRules,call,ok,,rr_ProcessRules(obj);,void,direct,,documented
+Globals.rr_QueryBestResponse,call,ok,,"rr_QueryBestResponse(obj, kv);",unknown,direct,,documented
+Globals.setconsttable,call,rejected,setconsttable 不支持直接调用 · 虚拟机控制或全局环境替换 / VM control or environment replacement,,table,restricted,虚拟机控制或全局环境替换 / VM control or environment replacement,documented
+Globals.seterrorhandler,call,rejected,seterrorhandler 不支持直接调用 · 虚拟机控制或全局环境替换 / VM control or environment replacement,,void,restricted,虚拟机控制或全局环境替换 / VM control or environment replacement,documented
+Globals.setroottable,call,rejected,setroottable 不支持直接调用 · 虚拟机控制或全局环境替换 / VM control or environment replacement,,table,restricted,虚拟机控制或全局环境替换 / VM control or environment replacement,documented
+Globals.suspend,call,rejected,suspend 不支持直接调用 · 虚拟机控制或全局环境替换 / VM control or environment replacement,,void,restricted,虚拟机控制或全局环境替换 / VM control or environment replacement,documented
+Globals.type,call,ok,,type(obj);,string,direct,,documented
+Math.abs,call,ok,,abs(0.5);,int,direct,,documented
+Math.acos,call,ok,,acos(0.5);,float,direct,,documented
+Math.asin,call,ok,,asin(0.5);,float,direct,,documented
+Math.atan,call,ok,,atan(0.5);,float,direct,,documented
+Math.atan2,call,ok,,"atan2(0.5, 0.5);",float,direct,,documented
+Math.ceil,call,ok,,ceil(0.5);,float,direct,,documented
+Math.cos,call,ok,,cos(0.5);,float,direct,,documented
+Math.exp,call,ok,,exp(0.5);,float,direct,,documented
+Math.fabs,call,ok,,fabs(0.5);,float,direct,,documented
+Math.floor,call,ok,,floor(0.5);,float,direct,,documented
+Math.log,call,ok,,log(0.5);,float,direct,,documented
+Math.log10,call,ok,,log10(0.5);,float,direct,,documented
+Math.pow,call,ok,,"pow(0.5, 0.5);",float,direct,,documented
+Math.rand,call,ok,,rand();,int,direct,,documented
+Math.sin,call,ok,,sin(0.5);,float,direct,,documented
+Math.sqrt,call,ok,,sqrt(0.5);,float,direct,,documented
+Math.srand,call,ok,,srand(0.5);,void,direct,,documented
+Math.tan,call,ok,,tan(0.5);,float,direct,,documented
+QAngle.Forward,method,ok,,obj.Forward();,Vector,direct,,documented
+QAngle.Left,method,ok,,obj.Left();,Vector,direct,,documented
+QAngle.Pitch,method,ok,,obj.Pitch();,float,direct,,documented
+QAngle.Roll,method,ok,,obj.Roll();,float,direct,,documented
+QAngle.ToKVString,method,ok,,obj.ToKVString();,string,direct,,documented
+QAngle.ToQuat,method,ok,,obj.ToQuat();,Quaternion,direct,,documented
+QAngle.Up,method,ok,,obj.Up();,Vector,direct,,documented
+QAngle.Yaw,method,ok,,obj.Yaw();,float,direct,,documented
+Quaternion.CheckOrSetMapCallback,method,ok,,"obj.CheckOrSetMapCallback(obj, obj);",void,uncertain,Unverified receiver. Check actual script scope. Do not assume a quaternion,documented
+Quaternion.DeepPrintTable,method,ok,,"obj.DeepPrintTable(obj, ""example"");",void,uncertain,Unverified receiver. Check actual script scope. Do not assume a quaternion,documented
+Quaternion.Dot,method,ok,,obj.Dot(obj);,float,direct,,documented
+Quaternion.DuplicateTable,method,ok,,obj.DuplicateTable(kv);,table,uncertain,Unverified receiver. Check actual script scope. Do not assume a quaternion,documented
+Quaternion.InjectTable,method,ok,,"obj.InjectTable(kv, kv);",void,uncertain,Unverified receiver. Check actual script scope. Do not assume a quaternion,documented
+Quaternion.Invert,method,ok,,obj.Invert();,Quaternion,direct,,documented
+Quaternion.Norm,method,ok,,obj.Norm();,Quaternion,direct,,documented
+Quaternion.SetPitchYawRoll,method,ok,,"obj.SetPitchYawRoll(0.5, 0.5, 0.5);",void,direct,,documented
+Quaternion.SpawnStartBox,method,ok,,"obj.SpawnStartBox(obj, obj, obj, obj, obj, obj);",handle,uncertain,Unverified receiver. Check actual script scope. Do not assume a quaternion,documented
+Quaternion.TeleportPlayersToStartPoints,method,ok,,"obj.TeleportPlayersToStartPoints(""example"");",void,uncertain,Unverified receiver. Check actual script scope. Do not assume a quaternion,documented
+Quaternion.Ticker_AddToHud,method,ok,,"obj.Ticker_AddToHud(kv, ""example"", true);",void,uncertain,Unverified receiver. Check actual script scope. Do not assume a quaternion,documented
+Quaternion.Ticker_NewStr,method,ok,,"obj.Ticker_NewStr(""example"", 0.5);",void,uncertain,Unverified receiver. Check actual script scope. Do not assume a quaternion,documented
+Quaternion.TimeToDisplayString,method,ok,,obj.TimeToDisplayString(0.5);,string,uncertain,Unverified receiver. Check actual script scope. Do not assume a quaternion,documented
+Quaternion.ToKVString,method,ok,,obj.ToKVString();,string,direct,,documented
+Quaternion.ToQAngle,method,ok,,obj.ToQAngle();,QAngle,direct,,documented
+Strings.format,call,ok,,"format(""example"", obj);",string,direct,,documented
+Strings.lstrip,call,ok,,"lstrip(""example"");",string,direct,,documented
+Strings.rstrip,call,ok,,"rstrip(""example"");",string,direct,,documented
+Strings.split,call,ok,,"split(""example"", ""example"");",array,direct,,documented
+Strings.strip,call,ok,,"strip(""example"");",string,direct,,documented
+TerrorNavArea.AddIncomingConnection,method,ok,,"obj.AddIncomingConnection(obj, 1);",void,direct,,documented
+TerrorNavArea.ComputeDirection,method,ok,,obj.ComputeDirection(obj);,int,direct,,documented
+TerrorNavArea.ConnectTo,method,ok,,"obj.ConnectTo(obj, 1);",void,direct,,documented
+TerrorNavArea.ConnectToLadder,method,ok,,obj.ConnectToLadder(obj);,void,direct,,documented
+TerrorNavArea.Contains,method,ok,,obj.Contains(obj);,bool,direct,,documented
+TerrorNavArea.ContainsOrigin,method,ok,,obj.ContainsOrigin(obj);,bool,direct,,documented
+TerrorNavArea.DebugDrawFilled,method,ok,,"obj.DebugDrawFilled(1, 1, 1, 1, 0.5, true);",void,direct,,documented
+TerrorNavArea.Disconnect,method,ok,,obj.Disconnect(obj);,void,direct,,documented
+TerrorNavArea.DisconnectLadder,method,ok,,obj.DisconnectLadder(obj);,void,direct,,documented
+TerrorNavArea.FindRandomSpot,method,ok,,obj.FindRandomSpot();,Vector,direct,,documented
+TerrorNavArea.GetAdjacentArea,method,ok,,"obj.GetAdjacentArea(1, 1);",TerrorNavArea,direct,,documented
+TerrorNavArea.GetAdjacentAreas,method,ok,,"obj.GetAdjacentAreas(1, obj);",void,direct,,documented
+TerrorNavArea.GetAdjacentCount,method,ok,,obj.GetAdjacentCount(1);,int,direct,,documented
+TerrorNavArea.GetAttributes,method,ok,,obj.GetAttributes();,int,direct,,documented
+TerrorNavArea.GetAvoidanceObstacleHeight,method,ok,,obj.GetAvoidanceObstacleHeight();,float,direct,,documented
+TerrorNavArea.GetCenter,method,ok,,obj.GetCenter();,Vector,direct,,documented
+TerrorNavArea.GetCorner,method,ok,,obj.GetCorner(1);,Vector,direct,,documented
+TerrorNavArea.GetDistanceSquaredToPoint,method,ok,,obj.GetDistanceSquaredToPoint(obj);,float,direct,,documented
+TerrorNavArea.GetDoor,method,ok,,obj.GetDoor();,CBaseEntity,direct,,documented
+TerrorNavArea.GetElevator,method,ok,,obj.GetElevator();,CBaseEntity,direct,,documented
+TerrorNavArea.GetElevatorAreas,method,ok,,obj.GetElevatorAreas(obj);,void,direct,,documented
+TerrorNavArea.GetID,method,ok,,obj.GetID();,int,direct,,documented
+TerrorNavArea.GetIncomingConnections,method,ok,,"obj.GetIncomingConnections(1, obj);",void,direct,,documented
+TerrorNavArea.GetLadders,method,ok,,"obj.GetLadders(1, obj);",void,direct,,documented
+TerrorNavArea.GetParent,method,ok,,obj.GetParent();,TerrorNavArea,direct,,documented
+TerrorNavArea.GetParentHow,method,ok,,obj.GetParentHow();,int,direct,,documented
+TerrorNavArea.GetPlaceName,method,ok,,obj.GetPlaceName();,string,direct,,documented
+TerrorNavArea.GetPlayerCount,method,ok,,obj.GetPlayerCount(1);,int,direct,,documented
+TerrorNavArea.GetRandomAdjacentArea,method,ok,,obj.GetRandomAdjacentArea(1);,TerrorNavArea,direct,,documented
+TerrorNavArea.GetSizeX,method,ok,,obj.GetSizeX();,float,direct,,documented
+TerrorNavArea.GetSizeY,method,ok,,obj.GetSizeY();,float,direct,,documented
+TerrorNavArea.GetSpawnAttributes,method,ok,,obj.GetSpawnAttributes();,int,direct,,documented
+TerrorNavArea.GetTimeSinceCleared,method,ok,,obj.GetTimeSinceCleared();,float,direct,,documented
+TerrorNavArea.GetZ,method,ok,,obj.GetZ(obj);,float,direct,,documented
+TerrorNavArea.HasAttributes,method,ok,,obj.HasAttributes(1);,bool,direct,,documented
+TerrorNavArea.HasAvoidanceObstacle,method,ok,,obj.HasAvoidanceObstacle(0.5);,bool,direct,,documented
+TerrorNavArea.HasSpawnAttributes,method,ok,,obj.HasSpawnAttributes(1);,bool,direct,,documented
+TerrorNavArea.IsBlocked,method,ok,,"obj.IsBlocked(1, true);",bool,direct,,documented
+TerrorNavArea.IsBottleneck,method,ok,,obj.IsBottleneck();,bool,direct,,documented
+TerrorNavArea.IsCleared,method,ok,,obj.IsCleared(obj);,bool,direct,,documented
+TerrorNavArea.IsCompletelyVisibleToTeam,method,ok,,obj.IsCompletelyVisibleToTeam(1);,bool,direct,,documented
+TerrorNavArea.IsConnected,method,ok,,"obj.IsConnected(obj, 1);",bool,direct,,documented
+TerrorNavArea.IsConnectedLadder,method,ok,,"obj.IsConnectedLadder(obj, 1);",bool,direct,,documented
+TerrorNavArea.IsCoplanar,method,ok,,obj.IsCoplanar(obj);,bool,direct,,documented
+TerrorNavArea.IsDamaging,method,ok,,obj.IsDamaging();,bool,direct,,documented
+TerrorNavArea.IsDegenerate,method,ok,,obj.IsDegenerate();,bool,direct,,documented
+TerrorNavArea.IsEdge,method,ok,,obj.IsEdge(1);,bool,direct,,documented
+TerrorNavArea.IsFlat,method,ok,,obj.IsFlat();,bool,direct,,documented
+TerrorNavArea.IsOverlapping,method,ok,,obj.IsOverlapping(obj);,bool,direct,,documented
+TerrorNavArea.IsOverlappingOrigin,method,ok,,"obj.IsOverlappingOrigin(obj, 0.5);",bool,direct,,documented
+TerrorNavArea.IsPotentiallyVisibleToTeam,method,ok,,obj.IsPotentiallyVisibleToTeam(1);,bool,direct,,documented
+TerrorNavArea.IsRoughlySquare,method,ok,,obj.IsRoughlySquare();,bool,direct,,documented
+TerrorNavArea.IsSpawningAllowed,method,ok,,obj.IsSpawningAllowed();,bool,direct,,documented
+TerrorNavArea.IsUnderwater,method,ok,,obj.IsUnderwater();,bool,direct,,documented
+TerrorNavArea.IsValid,method,ok,,obj.IsValid();,bool,direct,,documented
+TerrorNavArea.IsValidForWanderingPopulation,method,ok,,obj.IsValidForWanderingPopulation();,bool,direct,,documented
+TerrorNavArea.IsVisible,method,ok,,obj.IsVisible(obj);,bool,direct,,documented
+TerrorNavArea.MarkAreaCleared,method,ok,,obj.MarkAreaCleared(obj);,void,direct,,documented
+TerrorNavArea.MarkAreaNotCleared,method,ok,,obj.MarkAreaNotCleared();,void,direct,,documented
+TerrorNavArea.MarkAsBlocked,method,ok,,obj.MarkAsBlocked(1);,void,direct,,documented
+TerrorNavArea.MarkAsDamaging,method,ok,,obj.MarkAsDamaging(0.5);,void,direct,,documented
+TerrorNavArea.MarkObstacleToAvoid,method,ok,,obj.MarkObstacleToAvoid(0.5);,void,direct,,documented
+TerrorNavArea.RemoveAttributes,method,ok,,obj.RemoveAttributes(1);,void,direct,,documented
+TerrorNavArea.RemoveOrthogonalConnections,method,ok,,obj.RemoveOrthogonalConnections(1);,void,direct,,documented
+TerrorNavArea.RemoveSpawnAttributes,method,ok,,obj.RemoveSpawnAttributes(1);,void,direct,,documented
+TerrorNavArea.SetAttributes,method,ok,,obj.SetAttributes(1);,void,direct,,documented
+TerrorNavArea.SetPlaceName,method,ok,,"obj.SetPlaceName(""example"");",void,direct,,documented
+TerrorNavArea.SetSpawnAttributes,method,ok,,obj.SetSpawnAttributes(1);,void,direct,,documented
+TerrorNavArea.UnblockArea,method,ok,,obj.UnblockArea();,void,direct,,documented
+Vector.Cross,method,ok,,obj.Cross(obj);,Vector,direct,,documented
+Vector.Dot,method,ok,,obj.Dot(obj);,float,direct,,documented
+Vector.Length,method,ok,,obj.Length();,float,direct,,documented
+Vector.Length2D,method,ok,,obj.Length2D();,float,direct,,documented
+Vector.Length2DSqr,method,ok,,obj.Length2DSqr();,float,direct,,documented
+Vector.LengthSqr,method,ok,,obj.LengthSqr();,float,direct,,documented
+Vector.Norm,method,ok,,obj.Norm();,float,direct,,documented
+Vector.Scale,method,ok,,obj.Scale(0.5);,Vector,direct,,documented
+Vector.ToKVString,method,ok,,obj.ToKVString();,string,direct,,documented
+Vector.tostring,method,ok,,obj.tostring();,string,direct,,documented
+"Vector2D, Vector4D.Dot",method,ok,,obj.Dot(obj);,float,direct,,documented
+"Vector2D, Vector4D.Length",method,ok,,obj.Length();,float,direct,,documented
+"Vector2D, Vector4D.LengthSqr",method,ok,,obj.LengthSqr();,float,direct,,documented
+"Vector2D, Vector4D.Norm",method,ok,,obj.Norm();,float,direct,,documented
+"Vector2D, Vector4D.ToKVString",method,ok,,obj.ToKVString();,string,direct,,documented
+regexp.capture,method,ok,,"obj.capture(obj, obj);",[table],direct,,documented
+regexp.match,method,ok,,obj.match(obj);,bool,direct,,documented
+regexp.search,method,ok,,"obj.search(obj, obj);",table,direct,,documented

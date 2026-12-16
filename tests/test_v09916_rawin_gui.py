@@ -8,7 +8,7 @@ class RawinViewTests(unittest.TestCase):
     def test_standalone_rawin_has_two_expression_sockets(self):
         s=(Path(__file__).resolve().parents[1]/"l4visual/ui/canvas.py").read_text()
         self.assertIn("(block.kind=='rawin' and key=='key')",s)
-        self.assertIn("'rawin':['target','key']",s)
+        self.assertIn("'rawin':['target','key','output']",s)
     def test_embedded_rawin_has_target_and_key(self):
         s=(Path(__file__).resolve().parents[1]/"l4visual/ui/canvas.py").read_text()
         self.assertIn("'math_call','rawin','utility')",s)

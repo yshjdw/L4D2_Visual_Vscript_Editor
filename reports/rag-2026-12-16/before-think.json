@@ -1,0 +1,1 @@
+{"case":"think","arm":"before","model":"deepseek-flash","effort":"high","completed":false,"tool_errors":0,"static_pass":false,"game_pass":null,"initial_bytes":7051,"retrieved":[],"warnings":0,"requests":16,"tool_calls":27,"seconds":26.2,"input_tokens":118564,"output_tokens":4922,"cached_tokens":111232,"total_tokens":123486}

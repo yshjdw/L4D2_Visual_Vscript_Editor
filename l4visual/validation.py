@@ -75,7 +75,7 @@ class Validator:
                 if not issue.section_id:
                     issue.section_id=section.id
         compiler = SquirrelGenerator()
-        compiler.compile(project,document)
+        compiler.compile_runtime(project,document)
         for e in compiler.errors:
             from .diagnostic_navigation import find_block
             import re

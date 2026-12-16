@@ -1,0 +1,1 @@
+{"case":"hurt","arm":"before","model":"deepseek-flash","effort":"high","completed":false,"tool_errors":6,"static_pass":false,"game_pass":null,"initial_bytes":8955,"retrieved":[],"warnings":0,"requests":16,"tool_calls":28,"seconds":15.9,"input_tokens":98009,"output_tokens":3026,"cached_tokens":91520,"total_tokens":101035}

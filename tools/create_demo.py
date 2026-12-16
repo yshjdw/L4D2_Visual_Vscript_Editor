@@ -66,6 +66,6 @@ project=Project('Juggernaut Demo','Juggernaut_Events',[
 if __name__=='__main__':
     output=ROOT/'examples'/'Juggernaut_Demo.l4vp'
     save_project(output,project)
-    code=SquirrelGenerator().compile(project,project.documents[0])
+    code=SquirrelGenerator().compile_runtime(project,project.documents[0])
     (ROOT/'examples'/'juggernaut_dlc_generated.nut').write_text(code,encoding='utf-8')
     print('Created',output,'and .nut demonstration')

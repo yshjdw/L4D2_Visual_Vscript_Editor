@@ -14,6 +14,8 @@ L4D2 Visual VScript Editor is a Scratch-inspired block editor for **Left 4 Dead 
 
 ### Features
 
+- **26.20** adds an optional AI assistant and four editable projects under **File → Open built-in example**. Open **Settings → AI settings**, enter your own key, test the connection and save. Select a block or choose the whole project before sending a request. Review the separate draft before applying. [Guide and verification](CHANGELOGS/CHANGELOG_v26.20.md)
+
 - Drag-and-drop blocks for variables, functions, namespaces, conditions, loops, events, and Think functions.
 - Nested expressions, tables/arrays, ScriptScope members, and reusable utility blocks.
 - Offline L4D2 VScript API, game-event, and NetProp catalogs.
@@ -88,6 +90,10 @@ As the author is a student with limited time for hands-on programming, AI was us
 > **目前仍处于 Beta 阶段。** 虽然支持生成 `.nut` 脚本和 VPK 模组，但生成结果仍需在 L4D2 中测试。本项目是 Python 程序，尚非免安装 Python 的独立 EXE。
 
 ### 主要功能
+
+- **本地 RAG** 在 AI 助手的搭积木模式默认启用。可取消勾选，设置会保留。聊天中显示资料等级和来源。详见[本地知识库](DATA_SOURCES.md#本地-rag)和[首稿实测](reports/rag-2026-12-16/README.md)。
+- **26.20** 新增可选的 AI 助手。进入 **设置 → AI 设置**，填写自己的密钥，测试连接后保存。选择一个积木、分区或全局工程后发送请求，先看草稿，再决定是否应用。
+- **文件 → 打开内置示例** 提供四份可编辑副本，可离线使用。[新版使用与验证说明](CHANGELOGS/CHANGELOG_v26.20.md)
 
 - 可视化编辑变量、函数、Namespace、判断、循环、事件和 Think。
 - 支持嵌套表达式、Table/Array、ScriptScope 成员及常用封装积木。

@@ -98,6 +98,8 @@ def repair_documented_method_parameters(block):
     existing = block.args.get('parameters', [])
     if not specs or not isinstance(existing, list) or len(existing) >= len(specs):
         return False
+    if all(p.get('optional') or p['name'].endswith('...') for p in specs[len(existing):]):
+        return False
     default = {'int':'0','float':'0.0','bool':'false','Vector':'Vector(0, 0, 0)',
                'string':'""','cstring':'""','handle':'null','hscript':'null',
                'QAngle':'QAngle(0, 0, 0)'}

@@ -76,7 +76,7 @@ class TestDeepHit(unittest.TestCase):
         self.assertIn('def _expression_at_viewport(',canvas)
         self.assertIn('root,hit=self._precise_widget_at(viewport_pos)',canvas)
         self.assertIn('event.type()==QEvent.ContextMenu',canvas)
-        self.assertIn('shell.show_menu(event.globalPos())',canvas)
+        self.assertIn('shell.show_menu(self.viewport().mapToGlobal(event.pos()))',canvas)
         self.assertIn('direct.start_expression_drag()',canvas)
         self.assertIn('self._nested_press_point',canvas)
     def test_no_recursive_section_size_feedback(self):

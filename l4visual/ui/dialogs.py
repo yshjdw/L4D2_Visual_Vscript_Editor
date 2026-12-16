@@ -73,6 +73,8 @@ def new_block(kind):
 
 def new_block_payload(payload):
     """Create operator variants without treating the dragged name as Squirrel code."""
+    if payload=='long_string':
+        return Block('expr',dict(value={'kind':'multiline','value':''},return_type='string'))
     if payload.startswith('literal:'):
         from ..quick_literals import new_literal_block
         _tag, group, value = payload.split(':',2)

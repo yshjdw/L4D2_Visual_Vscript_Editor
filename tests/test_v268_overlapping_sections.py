@@ -45,6 +45,7 @@ class QWidget:
         return Point(point.x+rx-sx,point.y+ry-sy)
 class QLineEdit(QWidget):pass
 class QTextEdit(QWidget):pass
+class QPlainTextEdit(QWidget):pass
 class EmbeddedVariableReference(QWidget):pass
 
 class Section:
@@ -57,7 +58,7 @@ class Section:
     def mapFromScene(self,point):return Point(point.x-self.x,point.y-self.y)
     def boundingRect(self):return self.root.rect()
 
-names={'QWidget':QWidget,'QLineEdit':QLineEdit,'QTextEdit':QTextEdit,
+names={'QWidget':QWidget,'QLineEdit':QLineEdit,'QTextEdit':QTextEdit,'QPlainTextEdit':QPlainTextEdit,
        'EmbeddedVariableReference':EmbeddedVariableReference}
 for fn_name in ('_deepest_visible_widget','_precise_control_at'):
     fn=next(node for node in MODULE.body if isinstance(node,ast.FunctionDef) and node.name==fn_name)
@@ -87,6 +88,14 @@ class TestOverlappingSections(unittest.TestCase):
         self.assertIs(root,top)
         self.assertIs(hit,new_editor)
         self.assertIsNot(hit,old_editor)
+
+    def test_front_long_string_receives_click_over_single_line_editor(self):
+        bottom=QWidget();QLineEdit(bottom,x=10,y=10,w=160,h=40)
+        top=QWidget();target=QPlainTextEdit(top,x=10,y=10,w=160,h=80)
+        canvas=self.make_canvas(Section(bottom,1),Section(top,2))
+        root,hit=names['_precise_widget_at'](canvas,Point(45,25))
+        self.assertIs(root,top)
+        self.assertIs(hit,target)
 
     def test_equal_z_follows_qt_later_added_stacking_order(self):
         bottom=QWidget();QLineEdit(bottom,x=0,w=100)
