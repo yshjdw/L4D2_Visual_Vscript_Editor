@@ -3,5 +3,5 @@
 All released version change logs are stored in this directory, with one file per version.
 所有版本更新日志集中存放于此文件夹，每个版本对应一份记录。
 
-The current development notes are in [v26.22](CHANGELOG_v26.22.md).
-当前开发版见 [v26.22](CHANGELOG_v26.22.md)。
+The current development notes are in [v26.23](CHANGELOG_v26.23.md).
+当前开发版见 [v26.23](CHANGELOG_v26.23.md)。

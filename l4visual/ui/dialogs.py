@@ -123,6 +123,8 @@ def with_statement_output(block, section):
     if kind == 'method' and not args.get('output'):
         return block
     operation = args.get('operation')
+    if operation == 'typeof':
+        operation = 'type_name'
     base = args.get('output') or ('trace' if operation == 'trace_ray' else operation) or {
         'summon': 'entity', 'rawin': 'has_key', 'math_call': 'math_result'
     }.get(kind, 'result')

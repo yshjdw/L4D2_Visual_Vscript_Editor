@@ -24,6 +24,8 @@ Use read_context for IDs. Index counts remaining statements after removal. Check
 Use delete_section(section_id) for requested section removal. Update callers first and check_draft after.
 Use catalog owner and target, not a name-based guess. Omit trailing optional args, pass variadic
 args separately. On requested file creation or saving use StringToFile(path,text). It creates missing files and parent folders under EMS and overwrites existing files. For first-run defaults read with FileToString first, preserve existing content and never write unconditionally each round. Prefer matching editor wrappers over rebuilding logic.
+Use utility operations tointeger, tofloat, tostring, tochar, tobool (!!), typeof. For numeric text
+with explicit radix use tointeger_base with parameters=[16] (one of 2, 8, 10, 16). Guard nullable receivers.
 Search all or utility. A category miss does not imply a missing block. For editor_wrapper or utility
 fallback use add_block kind=utility, args.operation=name, value=first input, parameters=remaining
 inputs in order. Bind real inputs, not role labels. Never call wrapper names as native APIs.

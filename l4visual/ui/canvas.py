@@ -856,7 +856,9 @@ class ExpressionSlot(QFrame):
                     if nested.kind=='utility':
                         param_label=QLabel(title);param_label.setStyleSheet('color:white;')
                         lay.addWidget(param_label)
-                    if i==property_parameter_index(nested):
+                    if nested.kind=='utility' and nested.args.get('operation')=='tointeger_base' and i==0:
+                        lay.addWidget(integer_base_combo(nested,EmbeddedOwner(self.owner,nested,self).commit))
+                    elif i==property_parameter_index(nested):
                         btn=QPushButton('NetProp：'+(selected_property(nested,i) or '选择属性'))
                         btn.setToolTip('点击选择 NetProp 属性')
                         def pick_nested(checked=False,n=nested,index=i):
@@ -972,6 +974,23 @@ class ExpressionSlot(QFrame):
         event.ignore()
 
 
+def integer_base_combo(block, changed):
+    from ..utility_blocks import INTEGER_BASES
+    combo = QComboBox()
+    combo.setObjectName('integerBase')
+    names = ('Binary','Octal','Decimal','Hex') if current_profile().language=='en' else ('二进制','八进制','十进制','十六进制')
+    for base, name in zip(INTEGER_BASES, names):
+        combo.addItem(f'{name} ({base})', base)
+    combo.setCurrentIndex(next((i for i,b in enumerate(INTEGER_BASES)
+                                if str(b)==str(block.args['parameters'][0])), -1))
+    def select(index):
+        if index >= 0:
+            block.args['parameters'][0] = combo.itemData(index)
+            changed()
+    combo.currentIndexChanged.connect(select)
+    return combo
+
+
 class EmbeddedOwner:
     """Adapter so recursive parameter slots update their owning expression AST."""
     def __init__(self,outer,nested,socket):
@@ -1066,7 +1085,9 @@ class BlockWidget(QFrame):
                             self.changed()
                         cb.currentTextChanged.connect(change_string_type)
                         row.addWidget(cb)
-                    if idx==property_parameter_index(block):
+                    if block.kind=='utility' and block.args.get('operation')=='tointeger_base' and idx==0:
+                        row.addWidget(integer_base_combo(block,self.changed))
+                    elif idx==property_parameter_index(block):
                         btn=QPushButton('选择 NetProp：'+(selected_property(block,idx) or '未选择'))
                         btn.setToolTip('先选择实体网络类，再选择属性。属性会被保存为字符串字面量，不再允许自由输入。')
                         btn.clicked.connect(lambda checked=False,b=block,i=idx:self.choose_method_netprop(b,i))

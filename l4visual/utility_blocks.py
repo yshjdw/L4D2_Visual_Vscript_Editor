@@ -6,6 +6,11 @@ Simple wrappers are emitted directly. Multi-step wrappers use small, generated n
 """
 
 
+import re
+
+INTEGER_BASES = (2, 8, 10, 16)
+
+
 def _entry(zh, en, default, description, description_en, group, professional, params=(), return_type='unknown'):
     return dict(zh=zh, en=en, default=default, description=description,
                 description_en=description_en, group=group,
@@ -17,6 +22,7 @@ def _param(name, default, kind, zh, en):
 
 
 UTILITY_GROUPS = {
+    'conversion': ('数据类型转换', 'Type conversion'),
     'general': ('文本与计时', 'Text and timing'),
     'players': ('玩家与武器', 'Players & weapons'),
     'inventory': ('背包与槽位', 'Inventory & slots'),
@@ -29,7 +35,31 @@ UTILITY_BLOCKS = {
     'tostring': _entry('转换为字符串 (tostring)', 'Convert to string (tostring)', '0',
         '调用 Squirrel 原生 (value).tostring()，将数值、布尔值等转换为字符串。传入的值必须支持该方法。',
         'Call native Squirrel (value).tostring() on a number, boolean or other value supporting this method. Returns a string.',
-        'general', 'tostring', return_type='string'),
+        'conversion', 'tostring', return_type='string'),
+    'tointeger': _entry('转整数 (tointeger)', 'Convert to integer', '3.5',
+        '调用 .tointeger()。小数向零截断，字符串需包含有效数字；指定进制请用按进制转整数。',
+        'Native .tointeger() truncates toward zero. Use numeric text or a number. For a specific radix use tointeger_base.',
+        'conversion', 'tointeger', return_type='int'),
+    'tointeger_base': _entry('按进制转整数', 'Parse integer by base', '"42"',
+        '对字符串调用 .tointeger(base)。选择 2、8、10 或 16 进制。例如 "FF" 按 16 进制解析得到 255。',
+        'Parse a string with .tointeger(base). Choose 2, 8, 10 or 16. Example: "FF" with base 16 yields 255.',
+        'conversion', 'tointeger(base)', (_param('base',10,'int','进制','Base'),), 'int'),
+    'tofloat': _entry('转浮点数 (tofloat)', 'Convert to float', '"3.5"',
+        '调用 .tofloat()，把数字、布尔值或数字文本转换为浮点数。无效文本可能导致运行错误。',
+        'Native .tofloat() converts numbers, booleans or numeric text. Invalid text can throw.',
+        'conversion', 'tofloat', return_type='float'),
+    'tochar': _entry('字符码转字符 (tochar)', 'Character code to character', '65',
+        '调用 .tochar()，返回单字符字符串。例如 65 对应 "A"。建议使用可打印 ASCII 字符码。',
+        'Native .tochar() returns a one-character string from a numeric code. Prefer printable ASCII, e.g. 65 gives "A".',
+        'conversion', 'tochar', return_type='string'),
+    'tobool': _entry('转布尔值 (!!)', 'Convert to boolean', '1',
+        '使用双重逻辑非 !!。零、false 和 null 为假；字符串 "0" 和 "false" 都为真。',
+        'Double negation !! converts by truthiness. Zero, false and null are false. Strings "0" and "false" are true.',
+        'conversion', '!!', return_type='bool'),
+    'typeof': _entry('查询类型 (typeof)', 'Get value type', '0',
+        '使用 typeof 运算符返回类型名称字符串，例如 integer、float 或 string。不会修改输入值。',
+        'The typeof operator returns a type name such as integer, float or string. It does not change the value.',
+        'conversion', 'typeof', return_type='string'),
     'parse_config': _entry('解析配置文本 key=value', 'Parse key=value configuration', 'configText',
         '按行解析十进制数值，跳过空行、注释和无效值。空文本返回空表。仅解析数据，不运行代码。',
         'Parse decimal values by line. Skip comments and malformed values. Null input yields an empty table.',
@@ -181,6 +211,8 @@ UTILITY_BLOCKS = {
 
 # Semantic first input, separate from the remaining positional sockets.
 _VALUE_ROLES = {
+    "tointeger":"value", "tointeger_base":"numericString", "tofloat":"value",
+    "tochar":"characterCode", "tobool":"value", "typeof":"value",
     "tostring":"value", "parse_config":"configText", "config_number":"configTable", "string_contains":"text",
     "claim_window":"dedicatedTable", "trace_ray":"startVector", "entity_from_index":"entityIndex",
     "player_from_userid":"userId", "player_from_event":"eventWithUserid",
@@ -192,6 +224,8 @@ def utility_contract(op):
     info = UTILITY_BLOCKS[op]
     role = _VALUE_ROLES.get(op, info["default"])
     access = dict(kind="utility",operation=op,status="direct")
+    if op == "tointeger_base":
+        access.update(hint='String input only. Pass parameters=[16] or choose 2, 8 or 10. Example: "FF" in base 16 yields 255.')
     if op == "claim_window":
         access.update(status="guarded",hint="Use a dedicated Table variable. Pass key, current time and cooldown in seconds.")
     return dict(value=role,parameters=[dict(name=p["name"],type=p["type"]) for p in info["params"]],
@@ -246,6 +280,32 @@ def _helper(name, *values):
     return '::L4VP_Utils.' + name + '(' + ', '.join(values) + ')'
 
 
+def check_conversion(operation, value, extras):
+    """Validate known literals only. Dynamic input is evaluated by Squirrel."""
+    if operation in ('typeof', 'tobool'):
+        return
+    if value == 'null':
+        raise ValueError('null 不支持此转换，请先检查输入值')
+    text = re.fullmatch(r'"([^"\\]*)"', value)
+    if operation == 'tointeger_base':
+        if len(extras) != 1 or extras[0] not in {str(base) for base in INTEGER_BASES}:
+            raise ValueError('进制必须选择 2、8、10 或 16')
+        if re.fullmatch(r'[-+]?[0-9.]+|true|false', value):
+            raise ValueError('按进制转换需要字符串')
+        if text:
+            try:
+                int(text[1], int(extras[0]))
+            except ValueError:
+                raise ValueError('字符串与所选进制不匹配') from None
+    elif operation == 'tochar' and text:
+        raise ValueError('tochar 需要数字字符码，例如 65')
+    elif operation in ('tointeger','tofloat') and text:
+        try:
+            float(text[1])
+        except ValueError:
+            raise ValueError('请输入数字文本或数值表达式') from None
+
+
 def emit_utility(args, expression):
     operation = args.get('operation', 'player_from_userid')
     if operation not in UTILITY_BLOCKS:
@@ -255,8 +315,16 @@ def emit_utility(args, expression):
     provided = list(args.get('parameters', []))
     extras = [expression(provided[i] if i < len(provided) else p['default'])
               for i, p in enumerate(info.get('params', []))]
+    if info['group'] == 'conversion':
+        check_conversion(operation, value, extras)
+        if operation == 'typeof':
+            return '(typeof (' + value + '))'
+        if operation == 'tobool':
+            return '(!!(' + value + '))'
+        if operation == 'tointeger_base':
+            return '(' + value + ').tointeger(' + extras[0] + ')'
+        return '(' + value + ').' + operation + '()'
     direct = {
-        'tostring': lambda: '(' + value + ').tostring()',
         'entity_from_index': lambda: 'EntIndexToHScript(' + value + ')',
         'player_from_userid': lambda: 'GetPlayerFromUserID(' + value + ')',
         'player_from_event': lambda: 'GetPlayerFromUserID((' + value + ').userid)',

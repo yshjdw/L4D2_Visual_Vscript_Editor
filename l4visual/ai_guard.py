@@ -616,6 +616,9 @@ class Guard:
                     found = locate_block(self.doc, source) if source else None
                     require(found and found[2].kind == "var" and found[2].args.get("container_type") == "Table",
                             "请为 claim_window 提供独立的 Table 变量")
+                if UTILITY_BLOCKS[a["operation"]]["group"] == "conversion":
+                    from .utility_blocks import check_conversion
+                    check_conversion(a["operation"], expression(a["value"]), [expression(v) for v in params])
                 template = create_utility_args(a["operation"])
                 specs, returns = template.get("parameter_specs", []), template["return_type"]
             elif kind == "array_op":

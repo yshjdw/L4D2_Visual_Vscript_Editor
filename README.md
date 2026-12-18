@@ -14,6 +14,7 @@ L4D2 Visual VScript Editor is a Scratch-inspired block editor for **Left 4 Dead 
 
 ### Features
 
+- **26.23** [Type conversion](CHANGELOGS/CHANGELOG_v26.23.md) groups seven blocks for numbers, strings, characters, booleans and type queries. Choose the radix when parsing integer text.
 - **26.22** [Move and delete block stacks](CHANGELOGS/CHANGELOG_v26.22.md) in AI drafts. Use the native tostring utility to convert a value to text.
 - **26.21** [Draggable results and ray masks](CHANGELOGS/CHANGELOG_v26.21.md) — Drop a tool into a statement list to get a reusable result. Open TraceLine configuration to pick a preset or combine collision flags.
 - **26.20** adds an optional AI assistant and four editable projects under **File → Open built-in example**. Open **Settings → AI settings**, enter your own key, test the connection and save. Select a block or choose the whole project before sending a request. Review the separate draft before applying. [Guide and verification](CHANGELOGS/CHANGELOG_v26.20.md)
@@ -94,6 +95,7 @@ As the author is a student with limited time for hands-on programming, AI was us
 ### 主要功能
 
 - **本地 RAG** 在 AI 助手的搭积木模式默认启用。可取消勾选，设置会保留。聊天中显示资料等级和来源。详见[本地知识库](DATA_SOURCES.md#本地-rag)和[首稿实测](reports/rag-2026-12-16/README.md)。
+- **26.23** [数据类型转换](CHANGELOGS/CHANGELOG_v26.23.md) 分类集中提供七个积木，支持整数、浮点数、字符串、字符、布尔值与类型查询。按进制解析整数时可从下拉框选择进制。
 - **26.22** [AI 草稿支持移动和批量删除积木堆](CHANGELOGS/CHANGELOG_v26.22.md)，新增原生 tostring 字符串转换积木。
 - **26.21** [可拖动结果与射线掩码](CHANGELOGS/CHANGELOG_v26.21.md) — 将工具拖入语句区即可拖出结果变量。在射线配置中选择预设，或勾选碰撞类别自动计算掩码。
 - **26.20** 新增可选的 AI 助手。进入 **设置 → AI 设置**，填写自己的密钥，测试连接后保存。选择一个积木、分区或全局工程后发送请求，先看草稿，再决定是否应用。

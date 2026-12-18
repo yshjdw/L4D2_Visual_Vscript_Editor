@@ -84,6 +84,8 @@ def probe_aux():
             yield "event",r["name"],{"event":r["name"]}
         for op,info in UTILITY_BLOCKS.items():
             args = ["obj" if p["type"] not in ("int","float") else 1 for p in info["params"]]
+            if op == "tointeger_base":
+                args = [16]
             yield "utility",op,dict(operation=op,value="marks" if op=="claim_window" else "obj",parameters=args)
         for owner,data in load_netprops().items():
             for prop in data["props"]:

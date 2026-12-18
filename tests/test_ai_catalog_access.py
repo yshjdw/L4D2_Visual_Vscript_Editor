@@ -109,7 +109,7 @@ class CatalogAccessTests(unittest.TestCase):
             blocked=access(owner,name)["status"] in ("restricted","structured")
             self.assertEqual(row["status"],"rejected" if blocked else "ok",row)
         self.assertEqual(Counter((r["kind"],r["status"]) for r in probe_aux()),
-                         {("netprop","ok"):1682,("netprop_set","ok"):1682,("event","ok"):302,("utility","ok"):39})
+                         {("netprop","ok"):1682,("netprop_set","ok"):1682,("event","ok"):302,("utility","ok"):45})
 
     def test_defaults_variadic_receivers_and_helpers(self):
         self.add("call",function="UniqueString",parameters=[])
