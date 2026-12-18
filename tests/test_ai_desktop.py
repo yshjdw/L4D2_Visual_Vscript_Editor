@@ -318,6 +318,24 @@ class AIDesktop(unittest.TestCase):
         change_utility_operation(blocks[0],'entity_valid')
         self.assertEqual(blocks[0].args['output'],'is_baseball_bat')
 
+    def test_move_delete_preview_apply_undo(self):
+        from l4visual.models import Block, Section
+        a,b,c=[Block("return",dict(value=i)) for i in range(3)]
+        fn=Section("function","SortDemo",[a,b,c])
+        self.w.current_doc.sections.append(fn)
+        self.p.scope.setCurrentIndex(1)
+        self.send("move and delete",[call("move_blocks",block_ids=[c.id],parent_id=fn.id,index=0),
+                                     call("delete_blocks",block_ids=[b.id])],"done")
+        def ids():
+            return [v.id for v in next(s for s in self.w.current_doc.sections if s.id==fn.id).blocks]
+        self.assertEqual(ids(),[a.id,b.id,c.id])
+        self.assertTrue(any(b.id in self.p.nodes.itemText(i) for i in range(self.p.nodes.count())))
+        fn.x += 42
+        self.p.apply_button.click()
+        self.assertEqual(ids(),[c.id,a.id])
+        self.p.undo_button.click()
+        self.assertEqual(ids(),[a.id,b.id,c.id])
+
     def test_delete_section_preview_apply_undo(self):
         from l4visual.models import Section
         fn=Section("function","OldTest")

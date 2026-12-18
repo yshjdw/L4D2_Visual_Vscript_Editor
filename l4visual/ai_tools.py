@@ -28,6 +28,12 @@ GLOBAL = {
     "create_section": ("Add a section. See list_blocks for arguments.", "document_id kind name", "args"),
 }
 EDIT = {
+    "move_blocks": ("Move one or more statement stacks in supplied ID order, keeping descendants and IDs. "
+                    "parent_id is a section or enclosing block. branch defaults to body. "
+                    "Zero-based index AFTER removal; omit to append. Never list a child with its ancestor.",
+                    "block_ids parent_id", "branch index"),
+    "delete_blocks": ("Delete one or more requested statement IDs with all their descendants from the draft. "
+                      "Pass only root IDs. Then check_draft for broken references.", "block_ids", ""),
     "delete_section": ("Delete a requested section and its contents from the draft by section_id. Not init/data. Check remaining callers.", "section_id", ""),
     "update_section": ("Patch a section's arguments or name.", "section_id", "args name"),
     "add_block": ("Insert in section or branch (default body). Returns id. "
@@ -39,6 +45,7 @@ EDIT = {
     "set_comment": ("Set a block or section's plain text comment.", "target_id comment", ""),
 }
 SCHEMA = {
+    "block_ids": {"type":"array", "items":{"type":"string"}, "minItems":1},
     "args": {"type": "object", "description": "Native fields only. See list_blocks(kind)."},
     "index": {"type": "integer", "minimum": 0},
     "limit": {"type": "integer", "minimum": 1, "maximum": 20},
@@ -129,8 +136,7 @@ class ToolSession:
         self._deleted = set()
         self._gaps = {}
         self._doc(document_id)
-        if selection_id is not None:
-            self._find(selection_id)
+        self._selected_block = selection_id is not None and isinstance(self._find(selection_id)[2], Block)
         self.catalog = Catalog()
         try:
             self._baseline = self._issues()
@@ -224,7 +230,8 @@ class ToolSession:
     def context(self):
         result = {"document_id": self.document_id, "revision": self.revision, "profile": self.profile}
         if self.selection_id in self._deleted:
-            return dict(result,scope="selection",deleted_section_id=self.selection_id)
+            key = "deleted_block_id" if self._selected_block else "deleted_section_id"
+            return dict(result,scope="selection",**{key:self.selection_id})
         if self.selection_id is None:
             result["scope"] = "project"
             result["documents"] = [d.to_dict() for d in self.draft.documents]
@@ -337,6 +344,10 @@ class ToolSession:
             for key, value in arguments.items():
                 if key in ("limit", "index"):
                     require(type(value) is int and value >= 0, "需要非负整数")
+                elif key == "block_ids":
+                    require(isinstance(value,list) and value and
+                            all(isinstance(k,str) and k.strip() for k in value) and len(set(value))==len(value),
+                            "block_ids 应为不重复的积木 ID 数组")
                 elif key == "args":
                     require(isinstance(value, dict), "args 必须是对象")
                 else:
@@ -345,12 +356,12 @@ class ToolSession:
             action = getattr(self, "_" + name)
             if name in READ:
                 return deepcopy(action(**arguments))
-            previous = self.draft, self._edits, self._gaps
-            self.draft, self._edits, self._gaps = deepcopy(previous)
+            previous = self.draft, self._edits, self._gaps, self._deleted
+            self.draft, self._edits, self._gaps, self._deleted = deepcopy(previous)
             try:
                 result = action(**deepcopy(arguments))
             except Exception:
-                self.draft, self._edits, self._gaps = previous
+                self.draft, self._edits, self._gaps, self._deleted = previous
                 raise
         except (TypeError, IndexError, KeyError, AttributeError, OverflowError, RecursionError) as exc:
             raise ValueError("操作参数或嵌套结构无效") from exc
@@ -386,8 +397,11 @@ class ToolSession:
     def _delete_section(self, section_id):
         doc, section, node = self._find(section_id)
         require(node is section and section.kind not in ("init","data"), "初始化及数据分区不能直接删除，请检查分区 ID")
-        removed = {section.id}
         members = {b.id for b in _blocks(section.blocks)}
+        count = self._discard(doc, members, {section.id})
+        return dict(id=section_id,deleted=section.name,sections=count,blocks=len(members))
+
+    def _discard(self, doc, members, removed):
         # Only attached data workspaces follow their owner. Never delete sibling functions.
         while True:
             linked = [s for s in doc.sections if s.kind=="data" and s.id not in removed
@@ -402,8 +416,8 @@ class ToolSession:
         self._edits.difference_update(removed | members)
         for key in members:
             self._gaps.pop(key,None)
-        self._deleted.update(removed)
-        return dict(id=section_id,deleted=section.name,sections=len(removed),blocks=len(members))
+        self._deleted.update(removed | members)
+        return len(removed)
 
     def _update_section(self, section_id, name=None, args=None):
         doc, section, node = self._find(section_id)
@@ -443,15 +457,71 @@ class ToolSession:
             result["editor_note"] = note
         return result
 
-    def _add_block(self, parent_id, kind, args, branch="body", index=None, gap=None):
-        _native_args(kind, args)
+    def _destination(self, parent_id, branch):
         doc, section, parent = self._find(parent_id)
         if parent is section:
             require(branch == "body", "分区不支持此分支")
             target = section.blocks
         else:
-            require(branch in BLOCKS.get(parent.kind, ("", "", ""))[2].split(), "该积木不支持此分支")
+            require(branch in BLOCKS.get(parent.kind, ("", "", ""))[2].split() or (parent.kind == "if" and branch.startswith("elif__") and branch in parent.branches), "该积木不支持此分支")
             target = parent.branches.setdefault(branch, [])
+        return doc, section, target
+
+    def _detach(self, block_ids):
+        """Index scoped statements once. Reject overlapping roots before mutation."""
+        wanted = set(block_ids)
+        found, collections = {}, {}
+        def visit(doc, items, allowed, inside=False):
+            for block in items:
+                visible = allowed or block.id == self.selection_id
+                picked = visible and block.id in wanted
+                if picked:
+                    require(not inside, "请只传入积木堆顶层 ID，子积木会随父积木一起处理")
+                    found[block.id] = (doc, block)
+                    collections[id(items)] = items
+                for children in block.branches.values():
+                    visit(doc, children, visible, inside or picked)
+        for doc in self.draft.documents:
+            if self.selection_id is not None and doc.id != self.document_id:
+                continue
+            for section in doc.sections:
+                visit(doc, section.blocks, self.selection_id in (None,section.id))
+        require(found.keys() == wanted, OUTSIDE)
+        for items in collections.values():
+            items[:] = [b for b in items if b.id not in wanted]
+        return [found[k] for k in block_ids]
+
+    def _delete_blocks(self, block_ids):
+        groups = {}
+        for doc, block in self._detach(block_ids):
+            groups.setdefault(doc.id,set()).update(b.id for b in _blocks([block]))
+        count = sum(self._discard(self._doc(key), ids, set()) for key,ids in groups.items())
+        return dict(id=block_ids[0],deleted=block_ids,blocks=sum(map(len,groups.values())),sections=count)
+
+    def _move_blocks(self, block_ids, parent_id, branch="body", index=None):
+        doc, section, target = self._destination(parent_id, branch)
+        roots = self._detach(block_ids)
+        blocks = [b for _,b in roots]
+        members = {b.id for b in _blocks(blocks)}
+        require(parent_id not in members, "不能把积木移入自身或其子分支")
+        require(all(accepts_block(section,target,b.kind) for b in blocks), "目标不接受此类积木")
+        for source_id in {src.id for src,_ in roots} - {doc.id}:
+            require(not any(s.kind=="data" and s.args.get("source_id") in members
+                            for s in self._doc(source_id).sections), "关联数据工作区的积木不能跨脚本移动")
+        if index is None:
+            index = len(target)
+        require(index <= len(target), f"移出后 index 可用 0–{len(target)}，追加请省略 index")
+        target[index:index] = blocks
+        # Manual projects can contain fields outside the AI creation schema.
+        # Keep legacy nodes on baseline validation rather than rewriting them.
+        self._edits.update(b.id for b in _blocks(blocks)
+                           if b.kind in BLOCKS and b.kind != "raw"
+                           and (doc.id,section.id,b.id) not in self._legacy)
+        return dict(id=block_ids[0],moved=block_ids,parent_id=parent_id,branch=branch,index=index)
+
+    def _add_block(self, parent_id, kind, args, branch="body", index=None, gap=None):
+        _native_args(kind, args)
+        doc, section, target = self._destination(parent_id, branch)
         require(accepts_block(section, target, kind), "不能在此位置放入该积木")
         if index is None:
             index = len(target)
@@ -539,7 +609,7 @@ class ToolSession:
 
     def _blocking(self, issues):
         result = []
-        if self._edits or self._deleted:
+        if self.revision or self._edits or self._deleted:
             for key in sorted(self._invalid_references() - self._legacy):
                 result.append(key[2] + " 原有引用或调用签名失效" if self._visible(key + ("", ""))
                               else "选区外已有引用失效，请检查本次声明修改")

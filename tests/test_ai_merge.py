@@ -15,6 +15,22 @@ class DraftMergeTests(unittest.TestCase):
     def merge(self):
         return merge_draft(self.base, self.live, self.draft).documents[0].sections[1]
 
+    def test_move_into_new_parent_and_delete(self):
+        self.live_fn.x += 70
+        self.live_fn.blocks[0].comment = "manual"
+        self.ai_fn.blocks[:] = [Block("if",dict(condition=True),{"body":[self.ai_fn.blocks[0]]})]
+        merged = self.merge()
+        self.assertEqual(merged.x,self.live_fn.x)
+        self.assertEqual(merged.blocks[0].branches["body"][0].comment,"manual")
+        self.live_fn.blocks[1].comment = "keep"
+        with self.assertRaises(DraftConflict):
+            self.merge()
+
+    def test_reorder_in_draft(self):
+        self.ai_fn.blocks.reverse()
+        self.live_fn.blocks[0].comment = "manual"
+        self.assertEqual(self.merge().blocks[1].comment,"manual")
+
     def test_section_deletion_preserves_manual_work(self):
         self.draft.documents[0].sections.pop(1)
         self.live_fn.x += 200

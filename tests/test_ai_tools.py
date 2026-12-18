@@ -12,6 +12,67 @@ def call(message):
 
 
 class ToolTests(unittest.TestCase):
+    def test_move_stack_and_delete_batch(self):
+        h = self.hat.id
+        first = self.hat.branches["body"][0].id
+        stack = self.add(h, "if", condition=True)
+        child = self.add(stack, "return", value=True)
+        self.tools.execute("set_comment", dict(target_id=child, comment="keep"))
+        tail = self.add(h, "return", value=False)
+        self.tools.execute("move_blocks", dict(block_ids=[stack,tail], parent_id=h, index=0))
+        body = self.tools.execute("read_context",dict(target_id=h))["branches"]["body"]
+        self.assertEqual([b["id"] for b in body], [stack,tail,first])
+        self.assertEqual(body[0]["branches"]["body"][0]["comment"],"keep")
+        self.tools.execute("move_blocks", dict(block_ids=[first],parent_id=stack,branch="else"))
+        self.assertIn("else",self.code())
+        self.assertFalse(self.tools.diagnostics())
+        self.tools.execute("delete_blocks",dict(block_ids=[stack,tail]))
+        self.assertNotIn("selected",self.code())
+        self.assertFalse(self.tools.diagnostics())
+        self.assertEqual(len(self.hat.branches["body"]),1)
+
+    def test_stack_failures_are_atomic(self):
+        h = self.hat.id
+        stack = self.add(h,"if",condition=True)
+        child = self.add(stack,"if",condition=True)
+        for ids in ([],[stack,child],[stack,stack],[stack,"missing"],[1],stack):
+            self.reject("delete_blocks",block_ids=ids)
+        for target in (stack,child,self.events.id):
+            self.reject("move_blocks",block_ids=[stack],parent_id=target)
+        self.reject("move_blocks",block_ids=[stack],parent_id=h,index=99)
+        self.reject("move_blocks",block_ids=[stack],parent_id=h,branch="else")
+        self.tools=self.session(selection_id=h)
+        self.reject("delete_blocks",block_ids=[h,self.other.blocks[0].id])
+        self.reject("move_blocks",block_ids=[h],parent_id=self.other.id)
+        self.tools.execute("delete_blocks",dict(block_ids=[h]))
+        self.assertEqual(self.tools.context()["deleted_block_id"],h)
+        self.assertNotIn("delete_blocks",str(self.tools.tools()))
+        self.assertFalse(self.tools.diagnostics())
+        self.tools=self.session(read_only=True)
+        self.reject("delete_blocks",block_ids=[h])
+
+    def test_stack_move_invalidates_scoped_bindings(self):
+        h = self.hat.id
+        var = self.add(h,"var",name="points",value=10)
+        consumer = self.add(h,"call",function="printl",parameters=["points"])
+        self.tools.execute("move_blocks",dict(block_ids=[var],parent_id=h))
+        self.assertTrue(self.tools.diagnostics())
+        self.tools.execute("move_blocks",dict(block_ids=[consumer],parent_id=h))
+        self.assertFalse(self.tools.diagnostics())
+        self.tools.execute("delete_blocks",dict(block_ids=[var]))
+        self.assertTrue(self.tools.diagnostics())
+
+    def test_stack_linked_data(self):
+        table=Block("var",dict(name="counts",container_type="Table",value="{}"))
+        self.other.blocks.append(table)
+        data=Section("data","counts",args=dict(source_id=table.id,container="Table"))
+        self.doc.sections.append(data)
+        self.tools=self.session(selection_id=self.other.id)
+        self.reject("delete_blocks",block_ids=[table.id])
+        self.tools.expand_scope()
+        self.tools.execute("delete_blocks",dict(block_ids=[table.id]))
+        self.assertNotIn(data,self.tools.draft.documents[0].sections)
+
     def test_delete_section_scoped_and_rollback(self):
         sid = self.events.id
         for opts in [dict(read_only=True),dict(selection_id=self.hat.id)]:

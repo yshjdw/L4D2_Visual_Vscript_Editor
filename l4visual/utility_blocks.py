@@ -26,6 +26,10 @@ UTILITY_GROUPS = {
 }
 
 UTILITY_BLOCKS = {
+    'tostring': _entry('转换为字符串 (tostring)', 'Convert to string (tostring)', '0',
+        '调用 Squirrel 原生 (value).tostring()，将数值、布尔值等转换为字符串。传入的值必须支持该方法。',
+        'Call native Squirrel (value).tostring() on a number, boolean or other value supporting this method. Returns a string.',
+        'general', 'tostring', return_type='string'),
     'parse_config': _entry('解析配置文本 key=value', 'Parse key=value configuration', 'configText',
         '按行解析十进制数值，跳过空行、注释和无效值。空文本返回空表。仅解析数据，不运行代码。',
         'Parse decimal values by line. Skip comments and malformed values. Null input yields an empty table.',
@@ -177,7 +181,7 @@ UTILITY_BLOCKS = {
 
 # Semantic first input, separate from the remaining positional sockets.
 _VALUE_ROLES = {
-    "parse_config":"configText", "config_number":"configTable", "string_contains":"text",
+    "tostring":"value", "parse_config":"configText", "config_number":"configTable", "string_contains":"text",
     "claim_window":"dedicatedTable", "trace_ray":"startVector", "entity_from_index":"entityIndex",
     "player_from_userid":"userId", "player_from_event":"eventWithUserid",
     "find_classname":"classname", "find_name":"targetName", "remove_weapon_prefix":"classname",
@@ -252,6 +256,7 @@ def emit_utility(args, expression):
     extras = [expression(provided[i] if i < len(provided) else p['default'])
               for i, p in enumerate(info.get('params', []))]
     direct = {
+        'tostring': lambda: '(' + value + ').tostring()',
         'entity_from_index': lambda: 'EntIndexToHScript(' + value + ')',
         'player_from_userid': lambda: 'GetPlayerFromUserID(' + value + ')',
         'player_from_event': lambda: 'GetPlayerFromUserID((' + value + ').userid)',

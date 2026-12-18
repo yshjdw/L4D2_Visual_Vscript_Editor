@@ -31,6 +31,14 @@ class UtilityWrapperTests(unittest.TestCase):
                 self.assertNotIn('ERROR',code)
                 self.assertEqual(code,emit_utility(block.args,expression))
 
+    def test_native_tostring(self):
+        block = self.make('tostring', 'a + b')
+        self.assertEqual(block.args['return_type'], 'string')
+        self.assertEqual(expression(as_embedded(block)), '(a + b).tostring()')
+        block.args.update(value=as_embedded(Block('expr', {'value':'42'})), output='text')
+        self.assertEqual(SquirrelGenerator().emit_block(block, 0, 'function'),
+                         ['local text = (42).tostring();'])
+
     def test_exact_slot4_and_generic_slot(self):
         for op in ('inventory_slot','inventory_slot4','inventory_has_slot','inventory_slot_classname'):
             with self.subTest(op=op):

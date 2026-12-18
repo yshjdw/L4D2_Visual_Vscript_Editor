@@ -18,6 +18,7 @@ from .utility_blocks import UTILITY_BLOCKS, utility_contract, utility_matches
 
 # Trusted subjects and relationships. A match describes an option, not a request to add it.
 ALIASES = {
+    'tostring': '转换为字符串 转字符串 数字转文本 类型转换',
     'projectscope': '命名空间冲突 独立命名空间 脚本冲突 全局冲突 模组冲突 命名隔离 多个mod l4vp_utils',
     'playerstate': '挣脱 连按 玩家状态 按玩家 独立计数 位打包 按槽位',
     'tablewrite': '按玩家 按实体 记录次数 挣脱次数 独立计数 表写入 写入表 写入器 作用域写入 写入作用域 动态键 rawset scriptscope',

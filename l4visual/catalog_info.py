@@ -135,6 +135,6 @@ def search(catalog, query, category, limit):
                     description=tr(info['description'],info['description_en']), **utility_contract(op),
                     evidence='editor_wrapper', label=tr(info['zh'],info['en'])))
     rows.sort(key=lambda r:(r['name'].lower()!=word.lower() and not (r['kind']=='utility' and r['name']==exact),
-                            r['kind']=='utility',
+                            (r['kind']!='utility' if exact == word.lower() else r['kind']=='utility'),
                             r['evidence'] not in ('documented','editor_wrapper')))
     return rows[:limit]

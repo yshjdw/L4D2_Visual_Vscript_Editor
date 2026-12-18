@@ -607,6 +607,18 @@ class AssistantPanel(QWidget):
         sections = {s.id:s for s in doc.sections}
         blocks = {b.id:b for s in doc.sections if s.id in changed for b in walk_blocks(s.blocks)}
         original = {s.id:s for d in self.base.documents if d.id==doc.id for s in d.sections}
+        # Deleted stacks have no canvas item. Focus the surviving section instead.
+        remaining = {b.id for d in draft.documents for s in d.sections for b in walk_blocks(s.blocks)}
+        def show_removed(items, sid):
+            for block in items:
+                if block.id not in remaining:
+                    self.nodes.addItem(tr('已删除积木 · ','Deleted block · ')+block.kind+' · '+block.id,(sid,''))
+                else:
+                    for children in block.branches.values():
+                        show_removed(children, sid)
+        for sid in changed:
+            if sid in original and sid in sections:
+                show_removed(original[sid].blocks, sid)
         for sid,bid in self.changes[doc.id]:
             if sid not in sections:
                 self.nodes.addItem(tr('已删除分区 · ','Deleted section · ')+original[sid].name,(sid,''))

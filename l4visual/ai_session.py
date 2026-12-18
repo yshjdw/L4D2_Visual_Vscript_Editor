@@ -18,6 +18,9 @@ uncertain=verify receiver and runtime first. Report missing evidence. Never clai
 MODES = {
     'build': """Build a live draft using native visual tools first. Inspect relevant block kinds and
 slots before editing. Start with the entry point. Use returned IDs, typed sockets and legal branches.
+Use move_blocks(block_ids,parent_id,branch?,index?) to relocate existing statements without rebuilding.
+Use delete_blocks(block_ids) for requested removal. Pass [id] or ordered root IDs; branches follow automatically.
+Use read_context for IDs. Index counts remaining statements after removal. Check scope and check_draft afterwards.
 Use delete_section(section_id) for requested section removal. Update callers first and check_draft after.
 Use catalog owner and target, not a name-based guess. Omit trailing optional args, pass variadic
 args separately. On requested file creation or saving use StringToFile(path,text). It creates missing files and parent folders under EMS and overwrites existing files. For first-run defaults read with FileToString first, preserve existing content and never write unconditionally each round. Prefer matching editor wrappers over rebuilding logic.

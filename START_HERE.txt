@@ -1,4 +1,4 @@
-L4D2 Visual VScript Editor 26.21
+L4D2 Visual VScript Editor 26.22
 =================================================
 
 Windows 用户请先安装 Python 3.10 或更高版本，并确认 py 启动器可用。
@@ -25,4 +25,4 @@ AI 助手为可选功能。使用外部模型前请确认发送范围及服务�
 
 项目：独立 .l4vp 文件；.nut 为导出脚本。
 导出前查看静态检查结果。导出后仍需在游戏内测试。
-完整说明见 README.md 和 CHANGELOGS/CHANGELOG_v26.21.md。
+完整说明见 README.md 和 CHANGELOGS/CHANGELOG_v26.22.md。
